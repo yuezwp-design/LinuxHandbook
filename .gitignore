@@ -1,0 +1,10 @@
+out/
+*.apk
+*.keystore
+*.jks
+local.properties
+__pycache__/
+app/src/main/assets/terminal/busybox
+app/src/main/assets/terminal/busybox-x86_64
+app/src/main/assets/terminal/pty
+app/src/main/assets/terminal/pty-x86_64

@@ -1,0 +1,1970 @@
+{
+ "projects": [
+  {
+   "id": 1,
+   "slug": "project-1",
+   "num": 1,
+   "title": "安装 Linux 操作系统",
+   "intro": "认识 Linux 的发展、内核与发行版（RHEL、CentOS Stream、Debian、Ubuntu、Deepin、银河麒麟），用 VMware Workstation Pro 17 创建虚拟机并安装 RHEL 9.2，最后做快照备份。Linux 由内核、shell、文件系统和应用程序四部分组成。",
+   "goals": [
+    "说清内核与发行版的区别，认识常见发行版",
+    "在 VMware 中创建虚拟机并安装 RHEL 9.2",
+    "能登录系统、查看版本，并用快照备份/还原虚拟机"
+   ],
+   "steps": [
+    {
+     "title": "准备软件与镜像",
+     "desc": "在物理机安装 VMware Workstation Pro 17（向导中勾选接受许可、将控制台工具加入 PATH，可取消启动时检查更新），并准备 RHEL 9.2 的 ISO 映像文件。先确认物理机开启了虚拟化（BIOS/UEFI 中 Intel VT-x 或 AMD-V）。",
+     "commands": [],
+     "expected": "VMware 能正常打开，ISO 文件完整（大小与官网一致）。",
+     "notes": "ISO 不要放在中文/空格过多的路径下，以免个别工具识别异常。"
+    },
+    {
+     "title": "创建新的虚拟机",
+     "desc": "打开 VMware，点「创建新的虚拟机」→ 选「典型（推荐）」→「稍后安装操作系统」→ 客户机操作系统选 Linux、版本选 Red Hat Enterprise Linux 9 64 位 → 命名虚拟机并选择存放位置。",
+     "commands": [],
+     "expected": "虚拟机出现在 VMware 左侧列表中，尚未开机。",
+     "notes": "选「稍后安装」可避免简易安装自动改动分区与用户设置，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "配置虚拟机硬件",
+     "desc": "在「编辑虚拟机设置」中设置：处理器 2 核、内存 4GB（物理机内存紧张时至少 2GB）、硬盘新建 20GB 以上虚拟磁盘（SCSI/NVMe 均可）、网络适配器先选 NAT（后续项目 5 再按课堂要求改桥接）。",
+     "commands": [],
+     "expected": "硬件参数保存成功，磁盘为新建的虚拟磁盘文件。",
+     "notes": "内存不要超过物理机可用内存的一半，否则物理机会卡顿，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "挂载 ISO 并启动安装",
+     "desc": "编辑虚拟机设置 → CD/DVD 选「使用 ISO 映像文件」并指向 RHEL 9.2 ISO，勾选「启动时连接」。开机后在启动菜单选 Install Red Hat Enterprise Linux 9.2，按回车进入图形安装界面，语言选中文（简体）。",
+     "commands": [],
+     "expected": "进入 Anaconda 安装摘要界面。语言与键盘选择符合课堂要求。",
+     "notes": "若直接进入了已装系统或黑屏，检查 CD/DVD 是否连接、启动顺序是否光驱优先。"
+    },
+    {
+     "title": "设置安装目标、软件与用户",
+     "desc": "在安装摘要中依次完成：①安装位置选虚拟磁盘、自动分区；②软件选择选「带 GUI 的服务器」或「工作站」（只练命令可选最小安装）；③网络和主机名打开网卡；④设置 root 密码，并创建普通用户（如自己的账号名）勾选管理员。带感叹号的项必须处理完才能点「开始安装」。",
+     "commands": [],
+     "expected": "「开始安装」按钮可点击，安装进度走完后提示重启。",
+     "notes": "root 密码务必记牢；课堂环境密码不要与个人重要账号相同。"
+    },
+    {
+     "title": "首次登录并验证版本",
+     "desc": "重启后接受许可协议，用创建的用户或 root 登录。打开终端查看系统与内核版本，确认装的是 RHEL 9.2。版本对不上先停下核对镜像，不要继续后面的实验。",
+     "commands": [
+      "cat /etc/os-release",
+      "uname -a",
+      "hostnamectl"
+     ],
+     "expected": "os-release 显示 Red Hat Enterprise Linux 9.2，uname 显示内核版本与 x86_64 架构。",
+     "notes": "图形界面中右键桌面或按 Ctrl+Alt+T 打开终端。"
+    },
+    {
+     "title": "拍摄快照备份虚拟机",
+     "desc": "关机或挂起后，在 VMware 中选该虚拟机 →「虚拟机」→「快照」→「拍摄快照」，命名如「RHEL9.2-初始状态」并写备注。以后实验改坏系统时，用「恢复到快照」还原到拍摄时的状态。",
+     "commands": [],
+     "expected": "快照管理器中能看到刚拍的快照。备注写明当前实验进度。",
+     "notes": "快照不是长期备份，重要数据仍要另行复制；快照过多会占用大量磁盘。"
+    }
+   ],
+   "related_commands": [
+    "uname",
+    "hostname",
+    "cat",
+    "reboot",
+    "shutdown",
+    "ls",
+    "cd",
+    "pwd",
+    "systemctl"
+   ],
+   "common_errors": [
+    {
+     "error": "开机提示找不到操作系统 / No bootable device",
+     "fix": "检查 CD/DVD 是否挂载 ISO 且勾选启动时连接，并确认固件启动顺序中光驱在硬盘之前。"
+    },
+    {
+     "error": "安装界面鼠标被虚拟机捕获出不来",
+     "fix": "按 Ctrl+Alt 释放鼠标；安装 VMware Tools/open-vm-tools 后可自由进出。"
+    },
+    {
+     "error": "忘记 root 密码",
+     "fix": "优先用快照还原；或进救援模式重置密码，平时把密码记在可靠处。；改完重新执行原命令验证是否恢复。"
+    }
+   ],
+   "sort": 1
+  },
+  {
+   "id": 2,
+   "slug": "project-2",
+   "num": 2,
+   "title": "使用 Linux 命令",
+   "intro": "认识命令行界面（CLI）与 shell/bash，掌握命令的基本格式（命令 [选项] [参数]），学会查看系统软硬件信息、主机名、日期时间，获取帮助，以及关机与重启。这是全课程的地基，后面每个项目都要在命令行里完成操作。",
+   "goals": [
+    "理解 shell/bash 与命令格式，会用 Tab 补全和 man/--help 查帮助",
+    "会用 uname、lscpu、free、hostname 等查看系统信息",
+    "会用 date/timedatectl 管理时间，会安全关机与重启"
+   ],
+   "steps": [
+    {
+     "title": "打开终端，认识提示符",
+     "desc": "登录后打开终端。提示符形如 [root@Server ~]# ：root 是当前用户，Server 是主机名，~ 是家目录，# 表示 root（普通用户为 $）。输入命令后按回车执行。",
+     "commands": [
+      "whoami",
+      "pwd",
+      "echo $SHELL"
+     ],
+     "expected": "whoami 显示当前用户，pwd 显示当前目录，$SHELL 一般为 /bin/bash。",
+     "notes": "命令、选项、参数之间用空格分隔；Linux 严格区分大小写。"
+    },
+    {
+     "title": "用 echo 显示文本与变量",
+     "desc": "echo 把后面的文本或变量值打印到屏幕，常用于脚本输出和检查变量。echo 是脚本输出与调试变量最基础的手段，-n 不换行、-e 解析转义。",
+     "commands": [
+      "echo Hello Linux",
+      "echo $HOME",
+      "echo \"当前用户是 $(whoami)\""
+     ],
+     "expected": "依次输出 Hello Linux、家目录路径、当前用户名。",
+     "notes": "双引号内变量会展开，单引号内原样输出，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "查看系统与硬件信息",
+     "desc": "依次查看操作系统/内核、CPU、内存信息，这是课件任务 2-1「查看服务器的软硬件信息」的核心命令。先摸清机器配置再装软件，能避免很多兼容性问题。",
+     "commands": [
+      "uname -a",
+      "cat /etc/os-release",
+      "lscpu",
+      "free -h"
+     ],
+     "expected": "能读出内核版本、CPU 型号与核数、内存总量与已用/可用量。",
+     "notes": "free -h 的 -h 表示以 K/M/G 人性化显示。"
+    },
+    {
+     "title": "查看与修改主机名",
+     "desc": "hostname 显示当前主机名；hostnamectl 可查看详情并永久修改主机名（项目 5 还会用到）。改完重新登录，提示符里的主机名应随之变化。",
+     "commands": [
+      "hostname",
+      "hostnamectl",
+      "sudo hostnamectl set-hostname Server",
+      "hostname"
+     ],
+     "expected": "修改后 hostname 显示新名字（提示符可能要重新登录才更新）。",
+     "notes": "主机名建议只用字母、数字和连字符，不要用中文和下划线，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "管理日期和时间",
+     "desc": "date 显示/格式化系统时间，timedatectl 查看时区与时间同步状态，并可设置时区。时间不准会影响日志、证书与定时任务，先校准再排障。",
+     "commands": [
+      "date",
+      "date '+%Y-%m-%d %H:%M:%S'",
+      "timedatectl",
+      "sudo timedatectl set-timezone Asia/Shanghai"
+     ],
+     "expected": "date 输出当前日期时间，timedatectl 显示 Time zone: Asia/Shanghai。",
+     "notes": "手动改时间用 date -s，生产环境应靠 NTP 同步，不要乱改。"
+    },
+    {
+     "title": "获取命令帮助",
+     "desc": "记不住选项时：Tab 键自动补全命令/路径；man 命令看手册（q 退出，/关键词 搜索）；命令 --help 看简要用法。",
+     "commands": [
+      "man ls",
+      "ls --help",
+      "man man"
+     ],
+     "expected": "能打开 ls 手册并用 q 退出；--help 直接打印选项列表。",
+     "notes": "输入命令前几个字母按两次 Tab，可列出所有匹配命令，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "关机与重启（谨慎执行）",
+     "desc": "shutdown 可定时关机并通知在线用户，poweroff 立即关机，reboot 重启。练习时先用 shutdown -c 取消演示，不要在未保存工作时直接关机。",
+     "commands": [
+      "sudo shutdown -h +5 \"5分钟后关机，请保存工作\"",
+      "sudo shutdown -c",
+      "# 立即关机：sudo poweroff",
+      "# 立即重启：sudo reboot"
+     ],
+     "expected": "第一条提示系统将在 5 分钟后关机，第二条取消该计划。",
+     "notes": "带 # 的行是注释说明，确认要关机/重启时再去掉 # 执行。"
+    }
+   ],
+   "related_commands": [
+    "echo",
+    "uname",
+    "lscpu",
+    "free",
+    "hostname",
+    "date",
+    "man",
+    "shutdown",
+    "reboot",
+    "whoami"
+   ],
+   "common_errors": [
+    {
+     "error": "command not found",
+     "fix": "命令拼写错误、大小写不对，或软件未安装；先用 Tab 补全确认，再用 which 命令 检查。"
+    },
+    {
+     "error": "Permission denied",
+     "fix": "当前用户权限不足，命令前加 sudo，或切换到 root（su -）后再执行。"
+    },
+    {
+     "error": "man 手册打开后退不出来",
+     "fix": "按 q 退出；按 /关键词 搜索，n 跳到下一个匹配。；改完重新执行原命令验证是否恢复。"
+    }
+   ],
+   "sort": 2
+  },
+  {
+   "id": 3,
+   "slug": "project-3",
+   "num": 3,
+   "title": "管理文件与目录",
+   "intro": "理解 Linux 文件类型与目录结构（/etc、/home、/var、/usr 等），掌握文件/目录的查看、创建、复制、移动、删除、链接、查找，以及 tar 打包压缩和文件上传。文件操作是运维日常占比最高的工作，务必练到不用看笔记。",
+   "goals": [
+    "说清常见目录用途与绝对/相对路径区别",
+    "熟练使用 ls、cd、mkdir、cp、mv、rm、ln 等基本操作",
+    "会用 find/grep 查找，会用 tar 打包压缩并上传文件"
+   ],
+   "steps": [
+    {
+     "title": "认识目录结构与路径",
+     "desc": "Linux 只有一个根目录 /。常用目录：/etc 配置文件、/home 普通用户家目录、/root root 家目录、/var 日志等可变数据、/usr 程序、/tmp 临时文件。以 / 开头是绝对路径，否则是相对路径，. 表示当前目录，.. 表示上一级，~ 表示家目录。",
+     "commands": [
+      "ls /",
+      "pwd",
+      "cd /etc && pwd",
+      "cd ~ && pwd"
+     ],
+     "expected": "ls / 列出根目录下的 etc、home、var 等目录。",
+     "notes": "课件 3.1 节强调：Linux 不靠扩展名区分文件类型，靠权限位第一列的字符。"
+    },
+    {
+     "title": "列出与切换目录",
+     "desc": "ls 列目录内容，-l 长格式看权限/大小/时间，-a 显示隐藏文件；cd 切换目录，cd - 回到上一个目录。通配符 * 匹配任意多个字符，? 匹配单个字符。",
+     "commands": [
+      "ls -la ~",
+      "cd /var/log && ls -lh",
+      "cd -",
+      "ls /etc/*.conf"
+     ],
+     "expected": "能看到隐藏文件（如 .bashrc）和 .conf 结尾的配置文件。",
+     "notes": "ll 是 ls -l 的常用别名（部分系统需自己定义）。"
+    },
+    {
+     "title": "创建文件与目录",
+     "desc": "touch 创建空文件（文件已存在则更新时间戳）；mkdir 创建目录，-p 递归创建多级目录。这是后面所有文件操作的地基动作，务必练熟。",
+     "commands": [
+      "mkdir -p ~/project3/docs",
+      "touch ~/project3/docs/readme.txt ~/project3/a.txt",
+      "ls -R ~/project3"
+     ],
+     "expected": "project3 下有 docs 目录和两个空文件。",
+     "notes": "mkdir 不加 -p 时，父目录不存在会报错，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "复制、移动、重命名与删除",
+     "desc": "cp 复制（复制目录加 -r），mv 移动或重命名，rm 删除（删目录加 -r，-f 强制），rmdir 只能删空目录。",
+     "commands": [
+      "cp ~/project3/a.txt ~/project3/b.txt",
+      "cp -r ~/project3/docs ~/project3/docs_bak",
+      "mv ~/project3/b.txt ~/project3/b_renamed.txt",
+      "rm ~/project3/b_renamed.txt",
+      "rm -rf ~/project3/docs_bak",
+      "ls -R ~/project3"
+     ],
+     "expected": "操作后只剩 a.txt 和 docs/readme.txt。",
+     "notes": "rm -rf 极危险：执行前先 ls 确认路径，绝不要对 / 或 ~ 误用。"
+    },
+    {
+     "title": "查看文本文件",
+     "desc": "cat 全部输出，more/less 分页（less 可上下翻、q 退出），head 看头几行，tail 看尾几行，tail -f 实时跟踪日志。",
+     "commands": [
+      "cat /etc/os-release",
+      "head -n 5 /etc/passwd",
+      "tail -n 5 /etc/passwd",
+      "less /etc/services"
+     ],
+     "expected": "分别显示文件全部、前 5 行、后 5 行内容。",
+     "notes": "大文件不要用 cat 刷屏，用 less 或 head/tail。"
+    },
+    {
+     "title": "创建硬链接与软链接",
+     "desc": "ln 源 目标 创建硬链接（同一 inode，删源文件内容还在，不能跨文件系统/链接目录）；ln -s 创建软链接（符号链接，类似快捷方式，删源文件后链接失效）。",
+     "commands": [
+      "echo hello > ~/project3/a.txt",
+      "ln ~/project3/a.txt ~/project3/a_hard.txt",
+      "ln -s ~/project3/a.txt ~/project3/a_soft.txt",
+      "ls -li ~/project3"
+     ],
+     "expected": "硬链接与源文件 inode 相同、链接数变 2；软链接显示 -> 指向源文件。",
+     "notes": "ls -l 第一列 l 开头的是软链接，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "查找文件与内容",
+     "desc": "grep 在文件中找字符串，find 按名称/大小/时间找文件，which/whereis 找命令位置，locate 靠数据库快速查找（需先 updatedb）。",
+     "commands": [
+      "grep root /etc/passwd",
+      "find /etc -name '*.conf' -maxdepth 1",
+      "find ~ -type f -size +1024k",
+      "which ls",
+      "whereis ls"
+     ],
+     "expected": "grep 输出含 root 的行；find 列出匹配的文件路径。",
+     "notes": "find 从 / 全盘搜索很慢，尽量限定目录范围，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "打包压缩与上传（任务 3-1/3-2/3-3）",
+     "desc": "tar 打包：-c 创建、-x 解包、-v 显示过程、-f 指定文件名，-z 用 gzip 压缩。打包后可用 scp 上传到另一台主机（scp 细节见项目 4/5）。",
+     "commands": [
+      "cd ~ && tar -cvf project3.tar project3",
+      "tar -czvf project3.tar.gz project3",
+      "tar -tzvf project3.tar.gz",
+      "mkdir -p ~/project3_restore && tar -xzvf project3.tar.gz -C ~/project3_restore",
+      "ls -lh ~/project3.tar*"
+     ],
+     "expected": "生成 .tar 与 .tar.gz 两个包，解包目录中能看到还原的 project3。",
+     "notes": "tar 的 -f 后面紧跟包文件名，顺序不要写错；gzip/bzip2 也可单独压缩单个文件。"
+    }
+   ],
+   "related_commands": [
+    "ls",
+    "cd",
+    "pwd",
+    "mkdir",
+    "touch",
+    "cp",
+    "mv",
+    "rm",
+    "cat",
+    "less",
+    "head",
+    "tail",
+    "ln",
+    "find",
+    "grep",
+    "tar",
+    "gzip",
+    "du",
+    "which",
+    "whereis"
+   ],
+   "common_errors": [
+    {
+     "error": "rm: cannot remove '目录': Is a directory",
+     "fix": "删目录要加 -r，如 rm -r 目录；确认无误再加 -f。；改完重新执行原命令验证是否恢复。"
+    },
+    {
+     "error": "cp 复制目录报错 omitting directory",
+     "fix": "复制目录必须加 -r：cp -r 源目录 目标目录。；改完重新执行原命令验证是否恢复。"
+    },
+    {
+     "error": "软链接显示红色/失效",
+     "fix": "源文件被移动或删除，重新 ln -sf 源文件 链接名 修复。；改完重新执行原命令验证是否恢复。"
+    }
+   ],
+   "sort": 3
+  },
+  {
+   "id": 4,
+   "slug": "project-4",
+   "num": 4,
+   "title": "管理文本文件",
+   "intro": "掌握 Vim 编辑器的三种模式（命令、插入、末行），以及 sort、uniq、cut、comm、diff、wc 等文本处理命令和重定向。下面按作业 12 题逐题给出可照做的步骤；涉及《龙族2》文本的题目统一以 ~/龙族2.txt 中的“夏弥”为例，文件不在家目录时把路径换成实际路径。",
+   "goals": [
+    "会用 Vim 创建/编辑/保存文件并追加内容",
+    "分清 grep 统计的“包含行数”与“出现次数”，会定位第几次出现所在行",
+    "会用 sed 批量替换、wc 统计、grep -r 全目录搜索和 scp 上传下载"
+   ],
+   "steps": [
+    {
+     "title": "作业1：创建 ~/text 目录",
+     "desc": "在当前用户家目录下创建名为 text 的目录。~ 代表家目录，mkdir -p 可避免目录已存在时报错。后续作业的文件都放在这个目录里，先建好。",
+     "commands": [
+      "mkdir -p ~/text",
+      "ls -ld ~/text"
+     ],
+     "expected": "ls 显示 ~/text 目录已存在。且权限为默认 755 左右。",
+     "notes": "若题目要求建在其他位置，把 ~/text 换成题目路径即可。"
+    },
+    {
+     "title": "作业2：创建空文件 ~/hello.txt",
+     "desc": "用 touch 在家目录创建空文件 hello.txt，并用 ls -l 确认大小为 0。touch 也是更新时间戳的常用手段。",
+     "commands": [
+      "touch ~/hello.txt",
+      "ls -l ~/hello.txt"
+     ],
+     "expected": "ls -l 显示 hello.txt 大小为 0 字节，属主为当前用户。",
+     "notes": "touch 已有文件只会更新修改时间，不会清空内容，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "作业3：用 echo 输出 Hello Linux",
+     "desc": "echo 把文本打印到屏幕；加上重定向 > 可把这句话写入 hello.txt，再用 cat 验证。只要求屏幕输出时执行第一条即可。",
+     "commands": [
+      "echo Hello Linux",
+      "echo Hello Linux > ~/hello.txt",
+      "cat ~/hello.txt"
+     ],
+     "expected": "屏幕输出 Hello Linux，cat 显示文件内容也是 Hello Linux。",
+     "notes": "> 是覆盖写入，>> 是追加写入，不要混用，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "作业4：用 Vim 打开文件并追加 3 行",
+     "desc": "vim ~/hello.txt 打开文件：打开时是命令模式，按 G 跳到最后一行，按 o 在下方新开一行并进入插入模式，逐行输入要追加的 3 行（每行回车换行），输完按 Esc 回命令模式，输入 :wq 回车保存退出。最后 cat 检查。",
+     "commands": [
+      "vim ~/hello.txt",
+      "cat ~/hello.txt"
+     ],
+     "expected": "文件在原有内容后多了 3 行。保存退出后 cat 能看到全文。",
+     "notes": "Vim 三种模式：命令模式（移动/删除）、插入模式（i/a/o 进入，打字）、末行模式（:wq 保存退出、:q! 不保存退出）。卡住时先按 Esc。"
+    },
+    {
+     "title": "作业5：sed 把“楚子航”全部替换为“骆根强”",
+     "desc": "sed -i 直接修改文件本身，s/旧/新/g 表示全局替换（g 不加则每行只换第一个）。先确认文件存在，替换后 grep 验证旧词已无、新词已出现。",
+     "commands": [
+      "ls -lh ~/龙族2.txt",
+      "sed -i 's/楚子航/骆根强/g' ~/龙族2.txt",
+      "grep -c '楚子航' ~/龙族2.txt",
+      "grep -c '骆根强' ~/龙族2.txt"
+     ],
+     "expected": "“楚子航”的包含行数为 0，“骆根强”的包含行数大于 0。",
+     "notes": "-i 会直接改原文件且不可撤销，重要文件先 cp 备份一份；中文引号要用英文单引号包住表达式。"
+    },
+    {
+     "title": "作业6：分清 grep 的“次数”与“行数”",
+     "desc": "关键区别：grep -c 数的是“包含关键词的行数”，一行里出现 3 次也只算 1；真正的“出现次数”要先用 grep -o 把每次出现单独拆成一行，再数行数。下面两条命令结果不同（除非每行最多出现一次）就是这个原因。",
+     "commands": [
+      "grep -c '夏弥' ~/龙族2.txt",
+      "grep -o '夏弥' ~/龙族2.txt | wc -l"
+     ],
+     "expected": "第一条是包含“夏弥”的行数，第二条是“夏弥”总出现次数，后者 >= 前者。",
+     "notes": "答题时写清：-c 是行数不是次数，这是本题的考点，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "作业7：用 grep -o 统计出现次数",
+     "desc": "grep -o 只输出匹配到的部分且每次出现占一行，管道给 wc -l 数行数，即得总出现次数。也可用 grep -o 后接 grep -c '' 等价计数。",
+     "commands": [
+      "grep -o '夏弥' ~/龙族2.txt | wc -l"
+     ],
+     "expected": "输出一个数字，即“夏弥”在全文出现的总次数。",
+     "notes": "关键词含正则特殊字符（如 . *）时加 -F 按固定字符串匹配：grep -Fo。"
+    },
+    {
+     "title": "作业8：第 1 次与倒数第 6 次出现所在的行号",
+     "desc": "思路：grep -n -o 让每次出现单独一行并带行号，cut -d: -f1 只取行号列，得到“每次出现对应的行号序列”（同一行出现多次会重复出现该行号）；取第一行即第 1 次出现的行号，先 tail -n 6 取最后 6 个再 head -n 1 即倒数第 6 次出现的行号。awk 方案：逐行用 gsub 数本行出现次数并重复打印行号，效果相同。",
+     "commands": [
+      "grep -n -o '夏弥' ~/龙族2.txt | cut -d: -f1 | head -n 1",
+      "grep -n -o '夏弥' ~/龙族2.txt | cut -d: -f1 | tail -n 6 | head -n 1",
+      "awk '{n=gsub(/夏弥/,\"夏弥\"); for(i=1;i<=n;i++) print NR}' ~/龙族2.txt | head -n 1",
+      "awk '{n=gsub(/夏弥/,\"夏弥\"); for(i=1;i<=n;i++) print NR}' ~/龙族2.txt | tail -n 6 | head -n 1",
+      "{ grep -n -o '夏弥' ~/龙族2.txt | cut -d: -f1 | head -n 1; grep -n -o '夏弥' ~/龙族2.txt | cut -d: -f1 | tail -n 6 | head -n 1; } > ~/result.txt",
+      "cat ~/result.txt"
+     ],
+     "expected": "两条（或 awk 两条）各输出一个行号，分别是第 1 次、倒数第 6 次出现“夏弥”的行。",
+     "notes": "注意与下一题区别：本题按“次”算，同行多次出现会重复计行号，所以必须带 -o。"
+    },
+    {
+     "title": "作业9：包含“夏弥”的第一行与倒数第六行行号",
+     "desc": "思路：grep -n 只列出包含关键词的行（一行只出现一次），cut 取行号列后，head -n 1 是第一个包含行，tail -n 6 | head -n 1 是倒数第六个包含行。",
+     "commands": [
+      "grep -n '夏弥' ~/龙族2.txt | cut -d: -f1 | head -n 1",
+      "grep -n '夏弥' ~/龙族2.txt | cut -d: -f1 | tail -n 6 | head -n 1",
+      "{ grep -n '夏弥' ~/龙族2.txt | cut -d: -f1 | head -n 1; grep -n '夏弥' ~/龙族2.txt | cut -d: -f1 | tail -n 6 | head -n 1; } > ~/result2.txt",
+      "cat ~/result2.txt"
+     ],
+     "expected": "输出两个行号，分别是第一个、倒数第六个包含“夏弥”的行。",
+     "notes": "本题不带 -o，因为按“行”算；与作业8 对照理解，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "作业10：用 wc 统计出现次数与总行数",
+     "desc": "wc -l 统计文件总行数；wc 本身不能数子串出现次数，次数仍用 grep -o | wc -l。wc 不带选项同时给出 行数 单词数 字节数。",
+     "commands": [
+      "wc -l ~/龙族2.txt",
+      "grep -o '夏弥' ~/龙族2.txt | wc -l",
+      "wc ~/龙族2.txt",
+      "grep -o '夏弥' ~/龙族2.txt | wc -l > ~/result3.txt",
+      "wc -l < ~/龙族2.txt > ~/result4.txt",
+      "cat ~/result3.txt ~/result4.txt"
+     ],
+     "expected": "第一条是总行数，第二条是“夏弥”出现次数，第三条是行/词/字节三项统计。",
+     "notes": "文件最后一行没有换行符时，wc -l 会少算一行，属正常现象。"
+    },
+    {
+     "title": "作业11：在 /share 中递归搜索“彩蛋”",
+     "desc": "grep -r 递归搜索目录下所有文件，-n 显示行号，2>/dev/null 把无权限等错误信息丢弃，避免刷屏。只想知道在哪些文件里，用 -rl。",
+     "commands": [
+      "grep -rn '彩蛋' /share 2>/dev/null",
+      "grep -rl '彩蛋' /share 2>/dev/null",
+      "grep -rh '恭喜你发现彩蛋了' /share 2>/dev/null | grep -oP '恭喜你发现彩蛋了[:：]\\K.{5}' > ~/grep.txt",
+      "cat ~/grep.txt"
+     ],
+     "expected": "输出包含“彩蛋”的文件路径、行号和该行内容；第二条只列文件名。",
+     "notes": "二进制文件默认只提示 Binary file matches，加 -I 可跳过二进制文件、-a 可强制按文本搜索。第三条 grep -oP 的 \\K 是 GNU grep 写法，App 内置 busybox grep 不支持 -P，请在 RHEL 虚拟机执行（已打需虚拟机标签）。"
+    },
+    {
+     "title": "作业12：scp 上传与下载（格式说明）",
+     "desc": "scp 基于 SSH 远程复制。上传：scp 本地文件 student@192.168.1.10:远程路径；下载：scp student@192.168.1.10:远程文件 本地路径。冒号前是远程主机，冒号后是远程路径，~/ 表示远程账号的家目录。示例说明：把示例 student 换成你的 Linux 用户名（如 root 或自己的学号账号），把“IP”换成目标机 IP（如 10.7.15.12）。在 Windows 的 PowerShell/CMD 中执行时，本地相对路径用 .\\ 表示当前目录，如 .\\hello.txt；Linux 终端中用 ./hello.txt。复制目录加 -r，指定端口加 -P 端口号（大写 P）。",
+     "commands": [
+      "# 在 Windows PowerShell 中上传（相对路径写法）：",
+      "scp .\\scp_to_server.tar student@192.168.1.10:~/",
+      "# 在 Windows PowerShell 中下载到当前目录：",
+      "scp student@192.168.1.10:~/scp_to_server.tar .\\",
+      "# 在 Linux 终端中上传/下载：",
+      "scp ./scp_to_server.tar student@192.168.1.10:~/",
+      "scp student@192.168.1.10:~/scp_to_server.tar ./",
+      "# 上传整个目录加 -r：scp -r .\\text student@192.168.1.10:~/"
+     ],
+     "expected": "首次连接会询问是否信任主机指纹，输入 yes 后输远程账号密码，显示传输进度 100% 即成功。",
+     "notes": "带 # 的是注释不要照抄执行；真正执行时替换账号与 IP。远程路径末尾加 / 表示目录，目标目录须已存在。"
+    },
+    {
+     "title": "补充：sort、uniq、cut、diff 与重定向",
+     "desc": "课件 4.2/4.3 节：sort 排序，uniq 去除相邻重复行（通常先 sort），cut 按列截取，comm/diff 比较文件；> 覆盖、>> 追加、2> 重定向错误、&> 同时重定向输出与错误。",
+     "commands": [
+      "sort ~/hello.txt",
+      "sort ~/hello.txt | uniq -c",
+      "cut -d: -f1 /etc/passwd | head",
+      "diff ~/hello.txt ~/hello.txt && echo 两文件相同",
+      "ls /不存在的目录 2> ~/error.txt; cat ~/error.txt"
+     ],
+     "expected": "能看到排序、去重计数、截取的用户名列，以及错误信息被写入 error.txt。",
+     "notes": "uniq 只合并相邻重复行，所以固定搭配是 sort | uniq。"
+    }
+   ],
+   "related_commands": [
+    "vim",
+    "vi/vim",
+    "grep",
+    "sed",
+    "awk",
+    "wc",
+    "sort",
+    "uniq",
+    "cut",
+    "diff",
+    "comm",
+    "scp",
+    "echo",
+    "cat",
+    "mkdir",
+    "touch"
+   ],
+   "common_errors": [
+    {
+     "error": "Vim 里按什么都没反应 / 打不出字",
+     "fix": "先按 Esc 回命令模式，再按 i 进入插入模式打字；保存退出是 Esc 后输入 :wq 回车。"
+    },
+    {
+     "error": "grep -c 的结果比预想的次数小",
+     "fix": "grep -c 数的是包含行数不是出现次数，次数用 grep -o '词' 文件 | wc -l。"
+    },
+    {
+     "error": "sed 替换后文件没变化",
+     "fix": "检查是否漏了 -i（没 -i 只打印不改文件）和 g（没 g 每行只换第一个），并确认文件路径正确。"
+    },
+    {
+     "error": "scp 报 No such file or directory",
+     "fix": "检查本地相对路径是否在当前目录（Windows 用 .\\文件名），远程路径冒号不要写成中文冒号，目标目录要先存在。"
+    }
+   ],
+   "sort": 4
+  },
+  {
+   "id": 5,
+   "slug": "project-5",
+   "num": 5,
+   "title": "配置网络功能",
+   "intro": "理解 VMware 网络模式（桥接/NAT/仅主机），用 ip、ping、nmcli、ss、systemctl 配置与排查网络，编辑网卡配置文件与 /etc/hosts，配置 SSH 并用 scp 远程复制。下面结合课堂作业逐步完成静态 IP、主机名与文件传输。课件示例网段为 192.168.200.0/24，作业网段为 10.7.15.0/24，以作业数值为准。",
+   "goals": [
+    "会用 ip addr/ip route 查看地址与路由，并导出到文件",
+    "能配静态 IP、网关、DNS 与 hosts 映射并验证连通性",
+    "会改主机名、用 ss 看监听端口、用 scp 上传下载文件"
+   ],
+   "steps": [
+    {
+     "title": "作业：确认虚拟机为桥接模式",
+     "desc": "在 VMware 中选中虚拟机 → 设置 → 网络适配器 → 选「桥接模式」（可勾选复制物理网络连接状态）。桥接时虚拟机像一台真实电脑直接连到教室局域网，能拿到与物理机同网段的地址、能被教师机和其他同学访问，作业要求 10.7.15.x 静态 IP 正是靠桥接与教室网络同网段；NAT 则是躲在物理机后面上网，外部访问不到虚拟机；仅主机只能与物理机互通。改完模式后启动虚拟机。",
+     "commands": [
+      "ip link",
+      "ip addr"
+     ],
+     "expected": "能看到 lo 和一块物理网卡（如 eth0 或 ens160），网卡状态为 UP。",
+     "notes": "网卡名以实际为准：课件示例是 ens160，作业文件是 eth0，下面按 eth0 写，名字不同时同步替换。"
+    },
+    {
+     "title": "作业：ip addr 查看并导出到 ip.txt",
+     "desc": "ip addr 显示所有网卡的 IP/MAC/状态。把输出重定向导出到家目录 ip.txt，再 cat 确认；同时看一眼默认路由为下一步做准备。",
+     "commands": [
+      "mkdir -p ~/work/net",
+      "ip addr",
+      "ip addr > ~/work/net/ip.txt",
+      "cat ~/work/net/ip.txt"
+     ],
+     "expected": "ip.txt 中包含 eth0 的 inet 地址行（如 inet 10.7.15.12/24）。",
+     "notes": "只看单块网卡：ip addr show eth0；笔记里也可用 nmcli device show eth0。"
+    },
+    {
+     "title": "作业：ip route 查看路由表",
+     "desc": "ip route 显示路由表，default via 后面是默认网关，dev 后面是出口网卡。配完静态 IP 后要回来核对网关是否为 10.7.15.254。",
+     "commands": [
+      "ip route",
+      "ip route show default",
+      "mkdir -p ~/work/net",
+      "ip route > ~/work/net/route.txt",
+      "cat ~/work/net/route.txt"
+     ],
+     "expected": "有一行 default via 10.7.15.254 dev eth0（配置前可能是其他网关）。",
+     "notes": "没有 default 行说明网关没配好，外网和跨网段访问都会失败。"
+    },
+    {
+     "title": "查看当前连接与网卡名",
+     "desc": "用 nmcli 看 NetworkManager 管理的连接名与设备状态，确认要改的连接就是 eth0，避免改错网卡。图形界面也可在桌面右上角网络图标或 nmtui 中修改。",
+     "commands": [
+      "nmcli connection show",
+      "nmcli device status",
+      "nmcli device show eth0"
+     ],
+     "expected": "eth0 状态为 connected，能看到当前 IP/网关/DNS。",
+     "notes": "RHEL 9 默认由 NetworkManager 管理网络，连接名与设备名多数情况下相同。"
+    },
+    {
+     "title": "作业：编辑 ifcfg-eth0 配静态 IP",
+     "desc": "把静态 IP 10.7.15.12、网关 10.7.15.254、DNS 114.114.114.114 写入 /etc/sysconfig/network-scripts/ifcfg-eth0。子网掩码按 /24 写 255.255.255.0（网关 .254 与本机 .12 同网段）。下面用 cat  heredoc 一次写完整字段，也可用 vim 打开逐行修改。",
+     "commands": [
+      "sudo cp /etc/sysconfig/network-scripts/ifcfg-eth0 ~/ifcfg-eth0.bak",
+      "sudo tee /etc/sysconfig/network-scripts/ifcfg-eth0 > /dev/null <<'EOF'\nTYPE=Ethernet\nPROXY_METHOD=none\nBROWSER_ONLY=no\nBOOTPROTO=static\nDEFROUTE=yes\nIPV4_FAILURE_FATAL=no\nIPV6INIT=yes\nIPV6_AUTOCONF=yes\nIPV6_DEFROUTE=yes\nIPV6_FAILURE_FATAL=no\nNAME=eth0\nUUID=\nDEVICE=eth0\nONBOOT=yes\nIPADDR=10.7.15.12\nNETMASK=255.255.255.0\nPREFIX=24\nGATEWAY=10.7.15.254\nDNS1=114.114.114.114\nEOF",
+      "cat /etc/sysconfig/network-scripts/ifcfg-eth0",
+      "mkdir -p ~/work/net",
+      "cp /etc/sysconfig/network-scripts/ifcfg-eth0 ~/work/net/ifcfg-eth0",
+      "cat ~/work/net/ifcfg-eth0"
+     ],
+     "expected": "文件中 BOOTPROTO=static、ONBOOT=yes，IPADDR/GATEWAY/DNS1 为作业数值。",
+     "notes": "UUID 一行若原文件有值请保留原值（上面留空时部分系统会自动生成；不放心就用 vim 只改 BOOTPROTO/IPADDR/NETMASK/GATEWAY/DNS1/ONBOOT 这几行）。RHEL 9 也可用等价命令：nmcli connection modify eth0 ipv4.method manual ipv4.addresses 10.7.15.12/24 ipv4.gateway 10.7.15.254 ipv4.dns 114.114.114.114 connection.autoconnect yes"
+    },
+    {
+     "title": "重启网络使配置生效并验证",
+     "desc": "让 NetworkManager 重新加载配置并重新激活 eth0（或重启 NetworkManager 服务），然后核对 IP、路由、DNS。",
+     "commands": [
+      "sudo nmcli connection reload",
+      "sudo nmcli connection up eth0",
+      "ip addr show eth0",
+      "ip route",
+      "cat /etc/resolv.conf"
+     ],
+     "expected": "eth0 的 inet 为 10.7.15.12/24，default via 10.7.15.254，resolv.conf 中有 nameserver 114.114.114.114。",
+     "notes": "远程 SSH 连接时改 IP 会断线，需用新 IP 重新连接；课堂在本机操作无此问题。"
+    },
+    {
+     "title": "作业：配置 /etc/hosts 映射",
+     "desc": "把教师机 10.7.15.251 映射为 www.LuoLaoShi.com，写入 /etc/hosts 后本机就能用域名访问。先 grep 检查是否已存在，避免重复添加。",
+     "commands": [
+      "grep -i LuoLaoShi /etc/hosts",
+      "echo '10.7.15.251 www.LuoLaoShi.com' | sudo tee -a /etc/hosts",
+      "getent hosts www.LuoLaoShi.com",
+      "ping -c 3 www.LuoLaoShi.com",
+      "mkdir -p ~/work/net",
+      "echo '10.7.15.251 www.LuoLaoShi.com' > ~/work/net/my_host.txt",
+      "cat ~/work/net/my_host.txt"
+     ],
+     "expected": "getent 输出 10.7.15.251 www.LuoLaoShi.com，ping 能收到回复（教师机禁 ping 时 getent 正确也算映射成功）。",
+     "notes": "hosts 优先级高于 DNS；域名大小写不敏感，照作业原样书写即可。"
+    },
+    {
+     "title": "作业：ping -c 3 127.0.0.1 测试本机协议栈",
+     "desc": "127.0.0.1 是本机回环地址，ping 通说明本机 TCP/IP 协议栈正常。顺带按顺序排查：网关 → DNS → 域名，哪一步断问题就在哪一层。",
+     "commands": [
+      "ping -c 3 127.0.0.1",
+      "ping -c 3 10.7.15.254",
+      "ping -c 3 114.114.114.114",
+      "mkdir -p ~/work/net",
+      "ping -c 3 127.0.0.1 > ~/work/net/ping.txt",
+      "cat ~/work/net/ping.txt"
+     ],
+     "expected": "每条都有 3 次回复、0% 丢包。说明本机 TCP/IP 协议栈正常。",
+     "notes": "-c 3 表示只发 3 个包；不加 -c 会一直 ping，按 Ctrl+C 停止。"
+    },
+    {
+     "title": "作业：ss -tuln 查看监听端口",
+     "desc": "ss 查看套接字：-t TCP、-u UDP、-l 只看监听、-n 数字显示端口不解析服务名。加 p 并用 sudo 可看到占用端口的进程。",
+     "commands": [
+      "ss -tuln",
+      "sudo ss -tulnp",
+      "mkdir -p ~/work/net",
+      "ss -tuln > ~/work/net/ports.txt",
+      "cat ~/work/net/ports.txt"
+     ],
+     "expected": "列出本机监听的 TCP/UDP 端口，如 sshd 的 22 端口。",
+     "notes": "笔记中的 ss -ntlp 与此等价（顺序不同）；netstat 是旧命令，RHEL 9 默认用 ss。"
+    },
+    {
+     "title": "作业：hostname 查看当前主机名",
+     "desc": "hostname 显示当前主机名，hostnamectl 显示更详细的信息（静态/瞬态主机名、系统版本等）。主机名会出现在提示符与日志里，先认清当前机器。",
+     "commands": [
+      "hostname",
+      "hostnamectl",
+      "mkdir -p ~/work/net",
+      "hostname > ~/work/net/hostname.txt",
+      "cat ~/work/net/hostname.txt"
+     ],
+     "expected": "hostname 输出当前主机名，hostnamectl 给出系统版本等详情，主机名已存入 ~/work/net/hostname.txt。",
+     "notes": "提示符中 @ 后面的就是主机名，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "作业：把主机名改成自己的账号名",
+     "desc": "把下面命令中的“账号名”换成自己的账号（学号或课堂账号，只用字母数字连字符）。hostnamectl set-hostname 永久修改并写入 /etc/hostname，再同步 /etc/hosts 中的本机映射避免 sudo 告警，最后 exec bash 或重新登录刷新提示符。",
+     "commands": [
+      "sudo hostnamectl set-hostname student-pc",
+      "echo student-pc | sudo tee /etc/hostname",
+      "hostname",
+      "cat /etc/hostname",
+      "exec bash"
+     ],
+     "expected": "hostname 与 /etc/hostname 均为自己的账号名，新提示符显示新主机名。",
+     "notes": "三处要一致：hostnamectl、/etc/hostname、/etc/hosts 中 127.0.1.1 那行（可改为 127.0.1.1 账号名）。"
+    },
+    {
+     "title": "作业：scp 上传 sl 的 rpm 到 /root/work/pkg/",
+     "desc": "先在 Linux 里建好目标目录 /root/work/pkg/，再在 Windows 的 PowerShell 中把本地 sl 的 rpm 包上传过去。把文件名换成实际的 sl rpm 文件名（如 sl-5.02-1.el9.x86_64.rpm），IP 用自己虚拟机的 10.7.15.12，账号按课堂要求用 root 或自己的账号（用普通账号时需对 /root/work/pkg 有写权限，一般用 root）。",
+     "commands": [
+      "sudo mkdir -p /root/work/pkg",
+      "# 在 Windows PowerShell 中执行（相对路径，文件在当前目录）：",
+      "scp .\\sl-5.02-1.el9.x86_64.rpm root@10.7.15.12:/root/work/pkg/",
+      "# 回到 Linux 验证：",
+      "ls -lh /root/work/pkg/"
+     ],
+     "expected": "scp 显示 100% 传输完成，ls 能看到上传的 rpm 包。",
+     "notes": "Windows 相对路径用 .\\，Linux 用 ./；远程路径末尾 / 表示目录且必须已存在。"
+    },
+    {
+     "title": "作业：从教师服务器 /share 下载签到客户端再上传",
+     "desc": "两步走：①在 Windows PowerShell 中从教师服务器 /share 下载“签到客户端.exe”到当前目录（账号与教师服务器 IP 按课堂公布的替换，教师机即 hosts 中的 10.7.15.251 时可用该 IP）；②再把下载好的文件上传到自己虚拟机的家目录（或老师指定的目录）。中文文件名建议用引号包住。",
+     "commands": [
+      "# ① 下载：教师服务器 -> Windows 当前目录",
+      "scp student@10.7.15.251:/share/签到客户端.exe .\\",
+      "# ② 上传：Windows 当前目录 -> 自己虚拟机家目录",
+      "scp .\\签到客户端.exe root@10.7.15.12:/root/work/pkg/",
+      "# 回到 Linux 验证：",
+      "ls -lh /root/work/pkg/签到客户端.exe"
+     ],
+     "expected": "两步 scp 均显示 100%，虚拟机家目录中能看到签到客户端.exe。",
+     "notes": "若教师服务器账号/IP 与示例不同，只替换 student@192.168.1.10 部分，/share/签到客户端.exe 路径不变；下载不下来先 ping 教师机、确认桥接模式与静态 IP 已生效。"
+    },
+    {
+     "title": "补充：SSH 远程登录与密钥验证",
+     "desc": "课件 5.3 节：ssh student@192.168.1.10 远程登录；ssh-keygen 生成密钥对，ssh-copy-id 把公钥拷到服务器，之后免密登录。Xshell 等客户端填 IP、端口 22、账号密码即可连接。",
+     "commands": [
+      "ssh root@10.7.15.12",
+      "ssh-keygen -t ed25519",
+      "ssh-copy-id root@10.7.15.12",
+      "sudo systemctl status sshd"
+     ],
+     "expected": "能远程登录并执行命令，sshd 服务为 active (running)。",
+     "notes": "私钥 ~/.ssh/id_ed25519 不要外传；服务器禁止 root 密码登录时改 /etc/ssh/sshd_config 的 PermitRootLogin 并重启 sshd。"
+    }
+   ],
+   "related_commands": [
+    "ip",
+    "ping",
+    "ss",
+    "hostname",
+    "scp",
+    "ssh",
+    "ssh-keygen",
+    "ssh-copy-id",
+    "systemctl",
+    "cat",
+    "grep"
+   ],
+   "common_errors": [
+    {
+     "error": "改完静态 IP 还是旧地址",
+     "fix": "没让配置生效：执行 nmcli connection reload && nmcli connection up eth0，或 systemctl restart NetworkManager，再 ip addr 核对。"
+    },
+    {
+     "error": "ping 网关不通（常见报错）",
+     "fix": "检查桥接模式是否选对、IP 与网关是否同网段（10.7.15.x/24）、网卡是否 UP（ip link），教室网线/Wi-Fi 是否正常。"
+    },
+    {
+     "error": "ping IP 通但 ping 域名不通",
+     "fix": "DNS 问题：查 /etc/resolv.conf 是否有 114.114.114.114，hosts 映射是否写对。"
+    },
+    {
+     "error": "scp 连接超时（常见报错）",
+     "fix": "目标机未开机、IP 写错、不在同一网段（非桥接），或 sshd 未启动；先 ping 目标 IP 再查 systemctl status sshd。"
+    }
+   ],
+   "sort": 5
+  },
+  {
+   "id": 6,
+   "slug": "project-6",
+   "num": 6,
+   "title": "管理软件包与进程",
+   "intro": "掌握 RPM 包的查询/安装/卸载，用本地 ISO 搭建 yum/dnf 仓库并管理软件包，再学会用 ps/top 查看进程、kill 停止进程。课件场景是为开发部准备 JDK 1.8 与 MySQL 8.0 环境。包管理与进程管理是服务部署前必须过关的两项基本功。",
+   "goals": [
+    "会用 rpm 查询、安装、卸载软件包",
+    "会搭建本地 yum 仓库并用 dnf/yum 安装软件",
+    "会查看进程并安全地停止进程（能独立完成并验证结果）"
+   ],
+   "steps": [
+    {
+     "title": "认识 rpm 包并查询已装软件",
+     "desc": "rpm 包名形如 名称-版本-发布.架构.rpm。-qa 列全部已装包，-q 查某个包，-qi 看详情，-ql 列文件清单，-qf 查文件属于哪个包。",
+     "commands": [
+      "rpm -qa | head",
+      "rpm -q bash",
+      "rpm -qi bash",
+      "rpm -ql bash | head",
+      "rpm -qf /bin/ls"
+     ],
+     "expected": "能查到 bash 的版本、安装信息与文件列表。",
+     "notes": "rpm -qa 输出很多，配合 grep 过滤，如 rpm -qa | grep mysql。"
+    },
+    {
+     "title": "挂载 ISO 准备本地仓库源",
+     "desc": "把 RHEL 9.2 ISO 挂载到 /iso，仓库文件就指向其中的 BaseOS 与 AppStream 两个目录。挂载点目录需提前创建，重启后需重新挂载。",
+     "commands": [
+      "sudo mkdir -p /iso",
+      "sudo mount /dev/sr0 /iso",
+      "ls /iso"
+     ],
+     "expected": "/iso 下能看到 BaseOS、AppStream 等目录。",
+     "notes": "虚拟机光驱里要先放入 ISO；重启后挂载会失效，可写入 /etc/fstab 或每次手动挂载。"
+    },
+    {
+     "title": "编写本地 yum 仓库文件",
+     "desc": "在 /etc/yum.repos.d/local.repo 中定义 BaseOS 与 AppStream 两个仓库，gpgcheck=0 表示课堂环境不校验签名。",
+     "commands": [
+      "sudo tee /etc/yum.repos.d/local.repo > /dev/null <<'EOF'\n[BaseOS]\nname=BaseOS\nbaseurl=file:///iso/BaseOS\nenabled=1\ngpgcheck=0\n[AppStream]\nname=AppStream\nbaseurl=file:///iso/AppStream\nenabled=1\ngpgcheck=0\nEOF",
+      "cat /etc/yum.repos.d/local.repo",
+      "sudo dnf clean all && sudo dnf makecache"
+     ],
+     "expected": "makecache 成功生成缓存，无报错。dnf repolist 能看到本地仓库。",
+     "notes": "baseurl 路径写错是最常见错误，用 ls /iso/BaseOS 先确认目录存在。"
+    },
+    {
+     "title": "用 dnf/yum 安装、查询、卸载软件",
+     "desc": "dnf 是 yum 的后继者，命令基本兼容。install 安装（-y 自动确认），search/list 查找，remove 卸载，info 看详情。课件中 sl 小火车就是网络仓库安装的例子，本地仓库则可装 JDK/MySQL。",
+     "commands": [
+      "sudo dnf install -y vim-enhanced",
+      "dnf list installed | grep vim",
+      "dnf info vim-enhanced",
+      "# 卸载示例（确认不用再执行）：sudo dnf remove -y vim-enhanced"
+     ],
+     "expected": "vim 安装成功，list 能查到该包。卸载后 list 查不到该包。",
+     "notes": "dnf 会自动处理依赖，这正是它比 rpm -ivh 手工装包方便的原因。"
+    },
+    {
+     "title": "用 rpm 直接安装单个包",
+     "desc": "拿到单个 .rpm 文件（如项目 5 上传的 sl 包）时用 rpm -ivh 安装，-Uvh 升级，-e 卸载。缺依赖时会报错，此时改用 dnf install ./包名.rpm 让 dnf 补依赖。",
+     "commands": [
+      "ls -lh /root/work/pkg/",
+      "sudo rpm -ivh /root/work/pkg/sl-5.02-1.el9.x86_64.rpm",
+      "rpm -q sl",
+      "sl"
+     ],
+     "expected": "sl 安装成功，运行 sl 能看到小火车动画（Ctrl+C 退出）。",
+     "notes": "把文件名换成实际 rpm 名；依赖报错不要用 --nodeps 硬装。"
+    },
+    {
+     "title": "查看进程 ps 与 top",
+     "desc": "ps aux 看全部进程（USER/PID/%CPU/%MEM/COMMAND），ps -ef 看父子关系，top 实时刷新（q 退出，P 按 CPU 排序，M 按内存排序）。",
+     "commands": [
+      "ps aux | head -n 15",
+      "ps -ef | grep sshd",
+      "top"
+     ],
+     "expected": "能找到 sshd 等进程的 PID 与资源占用。",
+     "notes": "grep 本身也会出现在结果里，可用 grep -v grep 过滤。"
+    },
+    {
+     "title": "停止进程 kill 与 killall",
+     "desc": "kill 按 PID 发信号，默认 SIGTERM(15) 请进程正常退出，-9 是强制杀死；killall/pkill 按进程名操作。先拿一个 sleep 进程练手。",
+     "commands": [
+      "sleep 300 &",
+      "ps aux | grep sleep",
+      "kill %1",
+      "sleep 300 &",
+      "killall sleep",
+      "jobs"
+     ],
+     "expected": "sleep 进程被终止，jobs 无后台任务。",
+     "notes": "不要 kill 1 号进程和系统关键进程；-9 只在进程无响应时用。"
+    },
+    {
+     "title": "用 systemctl 管理服务进程",
+     "desc": "systemctl start/stop/restart/status 管理服务，enable 设置开机自启，is-enabled 查自启状态。这是后续 DHCP/DNS/FTP 等项目反复用到的命令。",
+     "commands": [
+      "systemctl status sshd",
+      "sudo systemctl restart sshd",
+      "sudo systemctl enable sshd",
+      "systemctl is-enabled sshd"
+     ],
+     "expected": "sshd 为 active (running)，is-enabled 输出 enabled。",
+     "notes": "服务起不来先看 systemctl status 的报错和 journalctl -xe 日志。"
+    }
+   ],
+   "related_commands": [
+    "rpm",
+    "dnf",
+    "yum",
+    "ps",
+    "top",
+    "kill",
+    "killall",
+    "pkill",
+    "pgrep",
+    "jobs",
+    "bg",
+    "fg",
+    "systemctl",
+    "mount"
+   ],
+   "common_errors": [
+    {
+     "error": "dnf 报错 Failed to download metadata",
+     "fix": "本地仓库 baseurl 路径错或 ISO 未挂载；ls /iso 确认后 dnf clean all 再 makecache。"
+    },
+    {
+     "error": "rpm 安装报依赖缺失",
+     "fix": "改用 sudo dnf install ./包名.rpm 自动补依赖，不要 --nodeps。"
+    },
+    {
+     "error": "kill 后进程还在",
+     "fix": "进程可能忽略 SIGTERM，确认 PID 无误后用 kill -9 PID 强制终止。"
+    }
+   ],
+   "sort": 6
+  },
+  {
+   "id": 7,
+   "slug": "project-7",
+   "num": 7,
+   "title": "管理用户和用户组",
+   "intro": "理解用户/用户组分类与 /etc/passwd、/etc/shadow、/etc/group、/etc/gshadow 四个账号文件，掌握 useradd、passwd、usermod、userdel、groupadd 等管理命令。课件任务是添加用户、添加用户组并指派组管理员。",
+   "goals": [
+    "读懂 passwd/shadow/group 文件各字段含义",
+    "会新建、修改、删除用户并设置密码（能独立完成并验证结果）",
+    "会新建用户组、管理成员并指派组管理员"
+   ],
+   "steps": [
+    {
+     "title": "认识账号文件",
+     "desc": "/etc/passwd 每行一个用户：用户名:密码占位:x:UID:GID:注释:家目录:shell。真正密码哈希在 /etc/shadow（仅 root 可读）。/etc/group 是组信息，/etc/gshadow 是组密码与管理员。UID 0 是 root，1~999 系统用户，1000 起普通用户。",
+     "commands": [
+      "head -n 5 /etc/passwd",
+      "tail -n 5 /etc/passwd",
+      "sudo head -n 5 /etc/shadow",
+      "tail -n 5 /etc/group"
+     ],
+     "expected": "能指出每行各字段含义，普通用户 UID 从 1000 开始。",
+     "notes": "不要直接 vim 改 shadow，改账号一律用专用命令。"
+    },
+    {
+     "title": "新建用户 useradd",
+     "desc": "useradd 创建用户并自动建家目录与同名组。常用选项：-m 建家目录（默认已建）、-d 指定家目录、-s 指定 shell、-G 附加组、-u 指定 UID、-c 注释。以课件用户 xiaoqiao 为例。",
+     "commands": [
+      "sudo useradd xiaoqiao",
+      "id xiaoqiao",
+      "grep xiaoqiao /etc/passwd",
+      "ls -ld /home/xiaoqiao"
+     ],
+     "expected": "id 显示 xiaoqiao 的 uid/gid 与所属组，家目录已创建。",
+     "notes": "只建用户不设密码时账号是锁定状态，设完密码才能登录，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "设置用户密码 passwd",
+     "desc": "root 用 passwd 用户名 给别人设密码（不需旧密码），普通用户 passwd 改自己的（需旧密码）。输入时屏幕不回显，输两次一致即可。",
+     "commands": [
+      "sudo passwd xiaoqiao",
+      "sudo passwd -S xiaoqiao"
+     ],
+     "expected": "提示 password updated successfully，-S 显示密码状态为 PS（已设置）。",
+     "notes": "密码不要太简单；passwd -l 锁定账号，-u 解锁。"
+    },
+    {
+     "title": "切换用户 su 与查看身份",
+     "desc": "su - 用户名 切换并加载其环境（连字符很重要），exit 返回。id/groups/whoami 查看当前身份与所属组。",
+     "commands": [
+      "whoami",
+      "id",
+      "su - xiaoqiao",
+      "whoami && pwd",
+      "exit"
+     ],
+     "expected": "切换后 whoami 显示 xiaoqiao，pwd 在其家目录，exit 回到原用户。",
+     "notes": "su 不加 - 会保留原环境变量，容易出现路径怪问题，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "修改用户信息 usermod",
+     "desc": "usermod 修改已有用户：-aG 追加附加组（务必带 -a，否则覆盖原有组）、-s 改 shell、-L 锁定/-U 解锁、-c 改注释。",
+     "commands": [
+      "sudo usermod -aG wheel xiaoqiao",
+      "id xiaoqiao",
+      "sudo usermod -c '小乔' xiaoqiao",
+      "grep xiaoqiao /etc/passwd"
+     ],
+     "expected": "xiaoqiao 的 groups 中多了 wheel（可 sudo），注释已更新。",
+     "notes": "把用户加入 wheel 组等于给 sudo 权限，生产环境要慎重。"
+    },
+    {
+     "title": "新建用户组并管理成员",
+     "desc": "groupadd 建组，gpasswd -a/-d 增删成员，groupmod 改组名/GID，groups 看用户所属组。课件任务 7-2/7-3：建 temp 组并指派 xiaoqiao 为组管理员。",
+     "commands": [
+      "sudo groupadd temp",
+      "sudo gpasswd -a xiaoqiao temp",
+      "groups xiaoqiao",
+      "sudo gpasswd -A xiaoqiao temp",
+      "grep temp /etc/group"
+     ],
+     "expected": "temp 组存在，xiaoqiao 是成员且为组管理员。",
+     "notes": "组管理员可用 gpasswd 管理本组成员，无需 root。"
+    },
+    {
+     "title": "删除用户与用户组",
+     "desc": "userdel 删除用户，-r 连家目录和邮件一起删；groupdel 删除组（组是某用户的主组时删不掉）。先建一个临时用户练手再删。",
+     "commands": [
+      "sudo useradd testuser",
+      "sudo userdel -r testuser",
+      "id testuser",
+      "# 删除组示例：sudo groupdel temp"
+     ],
+     "expected": "id testuser 提示 no such user。",
+     "notes": "删用户前确认其文件是否要保留；-r 会删家目录，不可恢复。"
+    }
+   ],
+   "related_commands": [
+    "useradd",
+    "usermod",
+    "userdel",
+    "passwd",
+    "groupadd",
+    "groups",
+    "id",
+    "su",
+    "whoami",
+    "head",
+    "tail",
+    "grep"
+   ],
+   "common_errors": [
+    {
+     "error": "useradd: user 'xiaoqiao' already exists",
+     "fix": "用户已存在，用 id xiaoqiao 确认，不要重复创建。；改完重新执行原命令验证是否恢复。"
+    },
+    {
+     "error": "新用户登录不了（常见报错）",
+     "fix": "没设密码或账号被锁定：sudo passwd 用户名 设密码，passwd -S 查状态。"
+    },
+    {
+     "error": "usermod -G 后原来的组没了",
+     "fix": "漏了 -a 导致覆盖，正确写法 usermod -aG 组名 用户名。"
+    }
+   ],
+   "sort": 7
+  },
+  {
+   "id": 8,
+   "slug": "project-8",
+   "num": 8,
+   "title": "管理权限与所有者",
+   "intro": "理解 r/w/x 权限与 ls -l 输出，掌握 chmod 设置基本/特殊权限、umask 默认权限、ACL 访问控制列表，以及 sudo 提权和 chown 更改所有者。权限问题是新手最常见的卡点，理解模型比背命令更重要。",
+   "goals": [
+    "读懂 ls -l 的权限字符串并换算八进制",
+    "会用 chmod/chown/chgrp/umask 管理权限与所有者",
+    "理解 SUID/SGID/粘滞位与 ACL，会配置 sudo"
+   ],
+   "steps": [
+    {
+     "title": "读懂 ls -l 权限信息",
+     "desc": "第一列如 -rw-r--r--：第 1 位文件类型（- 文件、d 目录、l 链接），后 9 位分所有者/所属组/其他人三组 rwx（读 4、写 2、执行 1）。目录的 x 是进入权限，r 是列目录权限。",
+     "commands": [
+      "ls -l /etc/passwd",
+      "ls -ld /tmp /home",
+      "stat /etc/passwd"
+     ],
+     "expected": "能说出 passwd 对所有者可读写、其他人只读（644）。",
+     "notes": "权限数字：r=4、w=2、x=1，相加得每组数字，如 rwxr-xr-x=755。"
+    },
+    {
+     "title": "chmod 用符号与数字改权限",
+     "desc": "符号法：chmod u+x、g-w、o=r、a+r；数字法：chmod 755 文件。-R 递归改目录。准备一个练习文件操作。",
+     "commands": [
+      "touch ~/perm.txt",
+      "ls -l ~/perm.txt",
+      "chmod 600 ~/perm.txt && ls -l ~/perm.txt",
+      "chmod u+x,g+r ~/perm.txt && ls -l ~/perm.txt",
+      "chmod 644 ~/perm.txt"
+     ],
+     "expected": "权限随命令在 600、750、644 间变化。",
+     "notes": "脚本要能执行需加 x；私钥文件必须是 600 否则 ssh 拒绝使用。"
+    },
+    {
+     "title": "chown/chgrp 改所有者与所属组",
+     "desc": "chown 用户:组 文件 同时改两者，chown 用户 只改所有者，chgrp 组 只改组，-R 递归。只有 root 能改所有者。",
+     "commands": [
+      "sudo chown xiaoqiao:temp ~/perm.txt",
+      "ls -l ~/perm.txt",
+      "sudo chgrp xiaoqiao ~/perm.txt",
+      "ls -l ~/perm.txt"
+     ],
+     "expected": "文件所有者/所属组按命令变化。ls -l 第三、四列随之变化。",
+     "notes": "用户/组必须先存在（项目 7 创建）；名字写错会报 invalid user。"
+    },
+    {
+     "title": "umask 与默认权限",
+     "desc": "新建文件默认 666-umask、目录 777-umask。umask 022 时文件 644、目录 755。umask 命令查看/临时修改，写入 ~/.bashrc 永久生效。",
+     "commands": [
+      "umask",
+      "touch ~/umask_test.txt && ls -l ~/umask_test.txt",
+      "mkdir ~/umask_test_dir && ls -ld ~/umask_test_dir",
+      "umask 027 && touch ~/umask_test2.txt && ls -l ~/umask_test2.txt",
+      "umask 022"
+     ],
+     "expected": "umask 027 后新文件为 640，其他人无任何权限。",
+     "notes": "文件默认没有 x，所以 666 而非 777，这是安全设计。"
+    },
+    {
+     "title": "特殊权限 SUID/SGID/粘滞位",
+     "desc": "SUID（4，u+s）：执行时以文件所有者身份运行，如 /usr/bin/passwd；SGID（2，g+s）：目录下新建文件继承目录的组；粘滞位（1，o+t）：目录中只有文件所有者能删自己的文件，如 /tmp。",
+     "commands": [
+      "ls -l /usr/bin/passwd",
+      "ls -ld /tmp",
+      "sudo mkdir -p /srv/share && sudo chmod 2775 /srv/share && ls -ld /srv/share",
+      "sudo chmod 1777 /srv/share && ls -ld /srv/share"
+     ],
+     "expected": "passwd 权限含 s，/tmp 含 t，练习目录权限位随设置变化。",
+     "notes": "出现大写 S/T 说明特殊位已设但对应 x 位没设，属异常配置。"
+    },
+    {
+     "title": "ACL 文件访问控制列表",
+     "desc": "当三组权限不够用时，用 setfacl 给指定用户/组单独授权，getfacl 查看，setfacl -x 撤销。ls -l 权限后出现 + 表示有 ACL。",
+     "commands": [
+      "setfacl -m u:xiaoqiao:rw ~/perm.txt",
+      "getfacl ~/perm.txt",
+      "ls -l ~/perm.txt",
+      "setfacl -x u:xiaoqiao ~/perm.txt"
+     ],
+     "expected": "getfacl 显示 user:xiaoqiao:rw- 一行，撤销后消失。",
+     "notes": "文件系统需支持 ACL，RHEL 9 的 XFS/ext4 默认支持。"
+    },
+    {
+     "title": "sudo 提权配置",
+     "desc": "sudo 让普通用户以 root 身份执行单条命令。RHEL 中把用户加入 wheel 组即可 sudo；精细授权用 visudo 编辑 /etc/sudoers（自动查语法），切勿直接 vim 改。",
+     "commands": [
+      "groups xiaoqiao",
+      "sudo -l",
+      "sudo visudo"
+     ],
+     "expected": "sudo -l 列出当前用户可执行的 sudo 命令。",
+     "notes": "visudo 中如 xiaoqiao ALL=(ALL) ALL 表示全部权限；改错 sudoers 会导致 sudo 失效，务必用 visudo。"
+    }
+   ],
+   "related_commands": [
+    "chmod",
+    "chown",
+    "chgrp",
+    "umask",
+    "sudo",
+    "ls",
+    "stat",
+    "touch",
+    "mkdir"
+   ],
+   "common_errors": [
+    {
+     "error": "chmod 后脚本仍不能执行",
+     "fix": "检查是否加了 x、脚本首行是否有 #!/bin/bash，以及是否用 ./脚本.sh 方式运行。"
+    },
+    {
+     "error": "Permission denied 且权限看起来够",
+     "fix": "逐级检查父目录是否有 x 进入权限，再查 ACL（getfacl）与 SELinux 上下文。"
+    },
+    {
+     "error": "sudo 报 user is not in the sudoers file",
+     "fix": "把用户加入 wheel 组（usermod -aG wheel 用户）并重新登录，或用 visudo 添加授权行。"
+    }
+   ],
+   "sort": 8
+  },
+  {
+   "id": 9,
+   "slug": "project-9",
+   "num": 9,
+   "title": "管理磁盘分区与文件系统",
+   "intro": "理解磁盘分区概念与设备命名（/dev/sda、/dev/nvme0n1），用 lsblk/fdisk 分区，mkfs 创建文件系统，mount 挂载，写 /etc/fstab 开机自动挂载，并了解 ext4 磁盘配额。练习务必在新增的虚拟磁盘上做，不要动系统盘。",
+   "goals": [
+    "会用 lsblk/fdisk 查看磁盘并创建分区",
+    "会格式化、挂载/卸载并设置开机自动挂载",
+    "了解磁盘配额的设置与测试方法（能独立完成并验证结果）"
+   ],
+   "steps": [
+    {
+     "title": "查看磁盘与分区 lsblk/fdisk -l",
+     "desc": "先在 VMware 给虚拟机新增一块虚拟硬盘（如 10GB）再开机。lsblk 树状显示磁盘与分区，fdisk -l 显示详细分区表。确认新磁盘名（下文以 /dev/sdb 为例，以实际为准）。",
+     "commands": [
+      "lsblk",
+      "sudo fdisk -l"
+     ],
+     "expected": "能看到系统盘（如 nvme0n1/sda）与新加的空盘 sdb（无分区）。",
+     "notes": "课件提醒：RHEL 9.2 默认装在 NVMe 盘；新增盘后若启动顺序变了进不了系统，进固件把系统盘调回第一位。"
+    },
+    {
+     "title": "用 fdisk 创建分区",
+     "desc": "fdisk /dev/sdb 进入交互：n 新建分区 → p 主分区 → 分区号 1 → 起始扇区回车默认 → 大小 +5G → p 查看 → w 保存退出。q 是不保存退出。",
+     "commands": [
+      "sudo fdisk /dev/sdb",
+      "lsblk"
+     ],
+     "expected": "lsblk 显示 sdb 下多了 sdb1 分区（5G）。",
+     "notes": "分区表类型 MBR 最多 4 个主分区，大盘用 GPT（fdisk 中 g 命令）；操作对象千万别选错盘。"
+    },
+    {
+     "title": "创建文件系统 mkfs",
+     "desc": "分区要格式化成文件系统才能用。RHEL 9 默认 XFS，也常用 ext4（配额练习用 ext4）。mkfs.ext4 /dev/sdb1 格式化，blkid 查看 UUID 与类型。",
+     "commands": [
+      "sudo mkfs.ext4 /dev/sdb1",
+      "sudo blkid /dev/sdb1",
+      "lsblk -f"
+     ],
+     "expected": "blkid 输出 UUID 与 TYPE=ext4。",
+     "notes": "格式化会清空分区数据，执行前再三确认设备名，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "挂载与卸载 mount/umount",
+     "desc": "建挂载点目录后 mount 设备 挂载点，df -h 查看挂载与容量，在挂载点写文件验证，umount 卸载（卸载前退出该目录、关闭占用文件）。",
+     "commands": [
+      "sudo mkdir -p /mnt/data",
+      "sudo mount /dev/sdb1 /mnt/data",
+      "df -h /mnt/data",
+      "sudo touch /mnt/data/test.txt && ls -l /mnt/data",
+      "sudo umount /mnt/data"
+     ],
+     "expected": "df 显示 /dev/sdb1 挂在 /mnt/data，文件能正常创建。",
+     "notes": "umount 报 target is busy 时，用 lsof /mnt/data 或 fuser 查占用进程。"
+    },
+    {
+     "title": "写 /etc/fstab 开机自动挂载",
+     "desc": "把 UUID、挂载点、类型、选项写入 /etc/fstab，每行格式：UUID=xxx 挂载点 ext4 defaults 0 0。用 blkid 取 UUID 避免盘符变化。写完 mount -a 测试，不报错才算对。",
+     "commands": [
+      "sudo blkid /dev/sdb1",
+      "echo 'UUID=把上一步的UUID粘到这里 /mnt/data ext4 defaults 0 0' | sudo tee -a /etc/fstab",
+      "sudo mount -a",
+      "df -h /mnt/data"
+     ],
+     "expected": "mount -a 无报错，/mnt/data 重新挂上。",
+     "notes": "fstab 写错会导致开机进紧急模式；改前 cp 备份，改后必须 mount -a 验证。"
+    },
+    {
+     "title": "检查文件系统 fsck",
+     "desc": "fsck 检查修复文件系统，须在卸载状态下运行。-y 自动回答 yes。XFS 用 xfs_repair。修复前先备份重要数据，fsck 可能丢弃损坏文件。",
+     "commands": [
+      "sudo umount /mnt/data",
+      "sudo fsck -y /dev/sdb1",
+      "sudo mount /mnt/data"
+     ],
+     "expected": "fsck 报告 clean 或修复完成，重新挂载成功。",
+     "notes": "不要对已挂载、尤其根分区直接 fsck，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "磁盘配额（ext4）",
+     "desc": "课件 9.5 节：在 fstab 选项加 usrquota,grpquota 重新挂载，quotacheck 生成配额文件，quotaon 开启，edquota 编辑用户限额（软/硬限制），repquota 查看报告，最后用 dd 写文件测试超限。",
+     "commands": [
+      "sudo mount -o remount,usrquota,grpquota /mnt/data",
+      "sudo quotacheck -cum /mnt/data",
+      "sudo quotaon /mnt/data",
+      "sudo edquota -u xiaoqiao",
+      "sudo repquota /mnt/data"
+     ],
+     "expected": "repquota 显示 xiaoqiao 的已用空间与限额。",
+     "notes": "edquota 中 blocks 单位是 KB；软限可超但有宽限期，硬限绝对不能超。"
+    }
+   ],
+   "related_commands": [
+    "lsblk",
+    "fdisk",
+    "mkfs",
+    "mount",
+    "umount",
+    "df",
+    "du",
+    "blkid",
+    "cat"
+   ],
+   "common_errors": [
+    {
+     "error": "fdisk 分完区 lsblk 看不到新分区",
+     "fix": "执行 sudo partprobe /dev/sdb 刷新分区表，或重启虚拟机。"
+    },
+    {
+     "error": "mount 报 wrong fs type / bad superblock",
+     "fix": "分区还没格式化或类型写错，先 mkfs 再挂载，blkid 确认 TYPE。"
+    },
+    {
+     "error": "改完 fstab 开机进紧急模式",
+     "fix": "在紧急模式中改回 /etc/fstab 备份，或注释掉出错行后重启；所以改前备份、改后 mount -a。"
+    }
+   ],
+   "sort": 9
+  },
+  {
+   "id": 10,
+   "slug": "project-10",
+   "num": 10,
+   "title": "编写 shell 脚本",
+   "intro": "从第一个脚本开始，掌握变量、read 输入、test 条件测试、if/case 分支、for/while/until 循环。课件项目实施是编写脚本批量创建用户账号并设置初始密码，解决逐个 useradd 效率低的问题。脚本是把重复运维动作自动化的第一步，也是考试重点。",
+   "goals": [
+    "会创建、赋权并运行 shell 脚本",
+    "会用变量、read、条件测试与分支循环",
+    "能写出批量创建用户的实用脚本（能独立完成并验证结果）"
+   ],
+   "steps": [
+    {
+     "title": "创建并运行第一个脚本",
+     "desc": "脚本首行 #!/bin/bash 指定解释器。vim 写好后 chmod +x 加执行权限，用 ./脚本名 运行；也可用 bash 脚本名 运行（不需执行权限）。",
+     "commands": [
+      "cat > ~/hello.sh <<'EOF'\n#!/bin/bash\necho \"Hello, shell!\"\necho \"当前用户：$(whoami)，当前目录：$(pwd)\"\nEOF",
+      "chmod +x ~/hello.sh",
+      "~/hello.sh"
+     ],
+     "expected": "输出问候语、当前用户与目录。且脚本可重复运行不报错。",
+     "notes": "脚本要用 Unix 换行符，Windows 编辑过的脚本先 dos2unix 转换。"
+    },
+    {
+     "title": "变量与 read 接收输入",
+     "desc": "变量赋值等号两边不能有空格，引用加 $。read -p 提示语 变量 接收用户输入，$1/$2 是位置参数，$# 参数个数，$? 上条命令退出码。",
+     "commands": [
+      "cat > ~/greet.sh <<'EOF'\n#!/bin/bash\nread -p \"请输入你的名字：\" name\necho \"你好，$name！\"\necho \"脚本名：$0，参数个数：$#，第一个参数：$1\"\nEOF",
+      "chmod +x ~/greet.sh",
+      "~/greet.sh 测试参数"
+     ],
+     "expected": "输入名字后输出问候，并显示参数信息。$0/$1 等位置参数显示正确。",
+     "notes": "变量名只能字母数字下划线且不以数字开头；字符串比较时变量加双引号防空值报错。"
+    },
+    {
+     "title": "条件测试 test 与 if 语句",
+     "desc": "test 或 [ ] 做条件测试：-f 文件、-d 目录、-eq/-gt 数字比较、= 字符串相等。if/elif/else/fi 构成分支，注意 [ 后与 ] 前要有空格。",
+     "commands": [
+      "cat > ~/check.sh <<'EOF'\n#!/bin/bash\nread -p \"输入一个分数：\" score\nif [ \"$score\" -ge 90 ]; then\n  echo \"优秀\"\nelif [ \"$score\" -ge 60 ]; then\n  echo \"及格\"\nelse\n  echo \"不及格\"\nfi\n[ -f /etc/passwd ] && echo \"/etc/passwd 存在\"\nEOF",
+      "chmod +x ~/check.sh",
+      "~/check.sh"
+     ],
+     "expected": "输入分数后输出对应等级，并提示 passwd 存在。",
+     "notes": "数字比较用 -eq/-ne/-gt/-lt，字符串比较用 =/!=，不要混用。"
+    },
+    {
+     "title": "case 多分支语句",
+     "desc": "case 适合菜单式多分支：case 变量 in 模式) 命令;; *) 默认;; esac。课件例子是按输入判断星期/成绩等级。",
+     "commands": [
+      "cat > ~/menu.sh <<'EOF'\n#!/bin/bash\nread -p \"选择操作 [1]看日期 [2]看磁盘 [3]看内存：\" choice\ncase \"$choice\" in\n  1) date ;;\n  2) df -h ;;\n  3) free -h ;;\n  *) echo \"输入错误，请输入 1/2/3\" ;;\nesac\nEOF",
+      "chmod +x ~/menu.sh",
+      "~/menu.sh"
+     ],
+     "expected": "按选择输出日期/磁盘/内存信息。输入其他字符时走兜底分支。",
+     "notes": "每个分支以 ;; 结尾，*) 是兜底分支，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "for 循环",
+     "desc": "for 变量 in 列表; do ...; done，列表可以是手写、通配符或命令输出。bash 还支持 C 风格 for ((i=1;i<=5;i++))（RHEL 可用，App 内置 sh 不支持，第三条用 seq 等价写法）。",
+     "commands": [
+      "for i in 1 2 3 4 5; do echo \"第 $i 次\"; done",
+      "for f in /etc/*.conf; do echo \"$f\"; done | head",
+      "for i in $(seq 1 5); do echo $i; done  # C 风格 for ((i=1;i<=5;i++)) 是 bash 写法，RHEL 可用"
+     ],
+     "expected": "依次输出 1~5 与配置文件列表。循环变量逐个取值的过程清晰。",
+     "notes": "遍历带空格的文件名时变量要加双引号 \"$f\"，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "while 与 until 循环",
+     "desc": "while 条件为真时循环，until 条件为假时循环。常用于逐行读文件：while read line; do ...; done < 文件。",
+     "commands": [
+      "i=1; while [ $i -le 5 ]; do echo $i; i=$((i+1)); done",
+      "while read -r line; do echo \"用户：$(echo $line | cut -d: -f1)\"; done < /etc/passwd | head"
+     ],
+     "expected": "输出 1~5 与 passwd 中的用户名列表。",
+     "notes": "循环里忘记改计数变量会死循环，Ctrl+C 中断，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "项目实施：批量创建用户脚本",
+     "desc": "约定用户信息文件 users.txt 每行格式 用户名:密码。脚本逐行读取，useradd 建用户，echo 密码 | passwd --stdin 设置初始密码（RHEL 支持），已存在的用户跳过并提示。",
+     "commands": [
+      "cat > ~/users.txt <<'EOF'\nuser01:123456\nuser02:123456\nuser03:123456\nEOF",
+      "cat > ~/addusers.sh <<'EOF'\n#!/bin/bash\nwhile IFS=: read -r username password; do\n  if id \"$username\" &>/dev/null; then\n    echo \"$username 已存在，跳过\"\n  else\n    useradd \"$username\"\n    echo \"$password\" | passwd --stdin \"$username\" &>/dev/null\n    echo \"$username 创建成功\"\n  fi\ndone < ~/users.txt\nEOF",
+      "chmod +x ~/addusers.sh",
+      "sudo ~/addusers.sh",
+      "id user01 && id user02 && id user03"
+     ],
+     "expected": "三个用户创建成功，id 能查到各自 uid；再跑一遍会提示已存在跳过。",
+     "notes": "初始密码要通知用户首次登录后修改（passwd -e 用户名 可强制下次改密）；users.txt 含明文密码，用后删除。"
+    }
+   ],
+   "related_commands": [
+    "echo",
+    "read",
+    "test",
+    "chmod",
+    "useradd",
+    "passwd",
+    "cut",
+    "id",
+    "cat"
+   ],
+   "common_errors": [
+    {
+     "error": "脚本报 Permission denied",
+     "fix": "没加执行权限：chmod +x 脚本.sh，或用 bash 脚本.sh 运行。"
+    },
+    {
+     "error": "报错 $'\\r': command not found",
+     "fix": "脚本是 Windows 换行符，执行 dos2unix 脚本.sh 转换。"
+    },
+    {
+     "error": "[ : missing ] 或条件判断总出错",
+     "fix": "[ 后和 ] 前必须有空格，变量加双引号，如 [ \"$a\" -eq 1 ]。"
+    }
+   ],
+   "sort": 10
+  },
+  {
+   "id": 11,
+   "slug": "project-11",
+   "num": 11,
+   "title": "配置 DHCP 服务器",
+   "intro": "理解 DHCP 的 DORA 工作过程（发现、提供、请求、确认），在 RHEL 9.2 上安装 dhcp-server，配置地址池、网关、DNS 与保留地址，并验证 Windows/Linux 客户端自动获取 IP。课件网段 192.168.200.0/24，服务器静态 IP 192.168.200.8，网关 192.168.200.2，DNS 8.8.8.8。",
+   "goals": [
+    "说清 DHCP 四步工作过程与租约概念",
+    "能安装并配置 DHCP 服务器（地址池+选项+保留）",
+    "能验证客户端自动获取地址并排查故障（能独立完成并验证结果）"
+   ],
+   "steps": [
+    {
+     "title": "规划并给服务器配静态 IP",
+     "desc": "DHCP 服务器自身必须用静态 IP。用 nmcli 把 eth0（网卡名以实际为准）设为 192.168.200.8/24、网关 192.168.200.2、DNS 8.8.8.8、开机自动连接，并确认 VMware 虚拟网络为同一网段（课件用 VMnet 自定义网段 192.168.200.0/24）。",
+     "commands": [
+      "sudo nmcli connection modify eth0 ipv4.method manual ipv4.addresses 192.168.200.8/24 ipv4.gateway 192.168.200.2 ipv4.dns 8.8.8.8 connection.autoconnect yes",
+      "sudo nmcli connection up eth0",
+      "ip addr show eth0",
+      "ping -c 3 192.168.200.2"
+     ],
+     "expected": "eth0 地址为 192.168.200.8/24，能 ping 通网关。",
+     "notes": "地址池范围不要包含服务器、网关等静态地址，避免冲突，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "安装 DHCP 服务器软件",
+     "desc": "先按项目 6 配好本地 yum 仓库，再安装 dhcp-server 包，确认主配置文件 /etc/dhcp/dhcpd.conf 存在。",
+     "commands": [
+      "sudo dnf install -y dhcp-server",
+      "rpm -q dhcp-server",
+      "ls -l /etc/dhcp/dhcpd.conf"
+     ],
+     "expected": "dhcp-server 安装成功，配置文件存在。",
+     "notes": "服务名是 dhcpd，软件包名是 dhcp-server，别混淆。"
+    },
+    {
+     "title": "编写 dhcpd.conf 主配置",
+     "desc": "配置子网作用域：地址池 192.168.200.51~192.168.200.80（项目实施可扩为 .11~.240），下发 DNS、网关、广播地址与租约时间；再用 host 段按 MAC 给某客户端保留固定地址 192.168.200.241（MAC 换成客户端实际值）。每行以分号结尾。",
+     "commands": [
+      "sudo cp /etc/dhcp/dhcpd.conf ~/dhcpd.conf.bak",
+      "sudo tee /etc/dhcp/dhcpd.conf > /dev/null <<'EOF'\ndefault-lease-time 600;\nmax-lease-time 7200;\nauthoritative;\nsubnet 192.168.200.0 netmask 255.255.255.0 {\n  range 192.168.200.51 192.168.200.80;\n  option domain-name-servers 8.8.8.8;\n  option routers 192.168.200.2;\n  option broadcast-address 192.168.200.255;\n}\nhost Client {\n  hardware ethernet 00:0c:29:xx:xx:xx;\n  fixed-address 192.168.200.241;\n}\nEOF",
+      "sudo dhcpd -t"
+     ],
+     "expected": "dhcpd -t 无报错输出，说明配置语法正确。",
+     "notes": "MAC 地址中的 xx 必须换成客户端真实 MAC（ip link 查看），否则 dhcpd -t 会报错。"
+    },
+    {
+     "title": "指定监听网卡并启动服务",
+     "desc": "在 /etc/sysconfig/dhcpd 中指定 DHCPDARGS=eth0 只在该网卡提供服务，启动并设开机自启，查状态与 UDP 67 端口监听。",
+     "commands": [
+      "echo 'DHCPDARGS=eth0' | sudo tee /etc/sysconfig/dhcpd",
+      "sudo systemctl enable --now dhcpd",
+      "systemctl status dhcpd",
+      "sudo ss -ulnp | grep 67"
+     ],
+     "expected": "dhcpd 为 active (running)，ss 显示 dhcpd 监听 UDP 67。",
+     "notes": "启动失败先 dhcpd -t 查语法，再 journalctl -u dhcpd 看日志。"
+    },
+    {
+     "title": "放行防火墙",
+     "desc": "firewalld 放行 dhcp 服务（UDP 67/68），--permanent 永久生效后 reload。放行后用 ss 确认端口监听，再从客户端测试。",
+     "commands": [
+      "sudo firewall-cmd --permanent --add-service=dhcp",
+      "sudo firewall-cmd --reload",
+      "sudo firewall-cmd --list-services"
+     ],
+     "expected": "firewall-cmd --list-services 输出中包含 dhcp，客户端能拿到地址。",
+     "notes": "课堂关防火墙也能通，但规范做法是放行服务而不是关防火墙。"
+    },
+    {
+     "title": "配置 Linux 客户端自动获取",
+     "desc": "在另一台 Linux 虚拟机上把网卡改为自动获取（ipv4.method auto），重新激活后查看地址是否落在地址池内、网关/DNS 是否正确下发。Windows 客户端则在网卡 IPv4 设置中选自动获取 IP 与 DNS。",
+     "commands": [
+      "sudo nmcli connection modify eth0 ipv4.method auto",
+      "sudo nmcli connection up eth0",
+      "ip addr show eth0",
+      "ip route",
+      "cat /etc/resolv.conf"
+     ],
+     "expected": "客户端拿到 192.168.200.51~80 之间的地址（保留 MAC 的机器拿到 .241），网关 .2、DNS 8.8.8.8。",
+     "notes": "客户端与服务器必须在同一虚拟网络/网段，否则收不到广播。"
+    },
+    {
+     "title": "查看租约与续租",
+     "desc": "服务器租约文件记录已分配地址；客户端可用 dhclient 释放/重新获取，或 nmcli 断开重连触发续租。租约过半（87.5% 等节点）客户端会自动续租。",
+     "commands": [
+      "sudo cat /var/lib/dhcpd/dhcpd.leases",
+      "sudo journalctl -u dhcpd -n 20"
+     ],
+     "expected": "租约文件中能看到客户端 MAC、分配的 IP 与到期时间。",
+     "notes": "地址池耗尽时新客户端拿不到地址，扩大 range 或缩短租约。"
+    }
+   ],
+   "related_commands": [
+    "systemctl",
+    "ss",
+    "ip",
+    "ping",
+    "firewall-cmd",
+    "dnf",
+    "rpm",
+    "cat",
+    "journalctl"
+   ],
+   "common_errors": [
+    {
+     "error": "dhcpd 启动失败",
+     "fix": "先 dhcpd -t 查语法（多半是漏分号/MAC 写错），再 journalctl -u dhcpd 看具体报错。"
+    },
+    {
+     "error": "客户端拿不到 IP（169.254.x.x）",
+     "fix": "查服务器 dhcpd 是否运行、防火墙是否放行、客户端与服务器是否同网段/同虚拟网络。"
+    },
+    {
+     "error": "客户端拿到地址但上不了网",
+     "fix": "检查 dhcpd.conf 中 option routers 与 domain-name-servers 是否写对。"
+    }
+   ],
+   "sort": 11
+  },
+  {
+   "id": 12,
+   "slug": "project-12",
+   "num": 12,
+   "title": "配置 DNS 服务器",
+   "intro": "理解域名空间、递归/迭代查询与正向/反向解析，用 BIND（named）在 RHEL 9.2 上搭建主 DNS 服务器，管理 ryjiaoyu.com 区域的 A、NS、MX、CNAME、PTR 记录，并用 dig/nslookup 验证。",
+   "goals": [
+    "说清 DNS 查询过程与常见记录类型",
+    "能配置 BIND 主区域与反向区域并通过语法检查",
+    "能让客户端使用自建 DNS 并验证解析结果"
+   ],
+   "steps": [
+    {
+     "title": "规划地址与记录",
+     "desc": "示例规划（课件）：DNS 服务器 192.168.200.8，区域 ryjiaoyu.com，www.ryjiaoyu.com → 192.168.200.8（Web），ftp.ryjiaoyu.com → 192.168.200.10，oa 为 www 的别名（CNAME），邮件记录 MX 指向 mail。先给服务器配静态 IP 并能 ping 通网关。",
+     "commands": [
+      "ip addr",
+      "hostnamectl"
+     ],
+     "expected": "服务器 IP 为规划的静态地址。且与规划表逐项核对无误。",
+     "notes": "记录中的 IP 以课堂规划表为准，下面命令同步替换，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "安装 BIND",
+     "desc": "配好本地 yum 仓库后安装 bind 与 bind-utils（dig/nslookup 工具），确认主配置 /etc/named.conf 与区域文件目录 /var/named 存在。",
+     "commands": [
+      "sudo dnf install -y bind bind-utils",
+      "rpm -q bind",
+      "ls -l /etc/named.conf /var/named"
+     ],
+     "expected": "bind 安装成功，配置文件与目录存在。named 服务可正常启动。",
+     "notes": "服务名 named，软件包名 bind，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "修改 named.conf 监听与查询范围",
+     "desc": "把 listen-on 改为 any（或本机 IP）、allow-query 改为 any，允许局域网客户端查询；用 sed 修改或 vim 手工改，改完 named-checkconf 检查。",
+     "commands": [
+      "sudo cp /etc/named.conf ~/named.conf.bak",
+      "sudo sed -i 's/listen-on port 53 { 127.0.0.1; };/listen-on port 53 { any; };/' /etc/named.conf",
+      "sudo sed -i 's/allow-query     { localhost; };/allow-query     { any; };/' /etc/named.conf",
+      "grep -E 'listen-on|allow-query' /etc/named.conf",
+      "sudo named-checkconf && echo 配置语法OK"
+     ],
+     "expected": "listen-on 与 allow-query 均为 any，语法检查通过。",
+     "notes": "sed 没匹配上时用 vim 打开 /etc/named.conf 手工改这两行；空格数量以文件实际为准。"
+    },
+    {
+     "title": "声明正向与反向区域",
+     "desc": "在 /etc/named.rfc1912.zones 末尾追加 ryjiaoyu.com 正向区域与 200.168.192.in-addr.arpa 反向区域声明，type master，file 指向区域数据文件。",
+     "commands": [
+      "sudo tee -a /etc/named.rfc1912.zones > /dev/null <<'EOF'\nzone \"ryjiaoyu.com\" IN {\n  type master;\n  file \"ryjiaoyu.com.zone\";\n  allow-update { none; };\n};\nzone \"200.168.192.in-addr.arpa\" IN {\n  type master;\n  file \"200.168.192.zone\";\n  allow-update { none; };\n};\nEOF",
+      "sudo named-checkconf && echo 区域声明OK"
+     ],
+     "expected": "named-checkconf 无报错并输出「区域声明OK」，说明正反向区域声明语法正确。",
+     "notes": "反向区域名是网段倒写加 in-addr.arpa：192.168.200 → 200.168.192.in-addr.arpa。"
+    },
+    {
+     "title": "编写正向区域文件",
+     "desc": "区域文件包含 SOA（起始授权，含序列号）、NS、A、MX、CNAME 记录。完整域名末尾要加点号，相对名称不加点。改完序列号要递增，否则从服务器不更新。",
+     "commands": [
+      "sudo tee /var/named/ryjiaoyu.com.zone > /dev/null <<'EOF'\n$TTL 1D\n@   IN  SOA ns.ryjiaoyu.com. admin.ryjiaoyu.com. (\n            2026121201 ; serial\n            1D         ; refresh\n            1H         ; retry\n            1W         ; expire\n            3H )       ; minimum\n    IN  NS  ns.ryjiaoyu.com.\n    IN  MX  10 mail.ryjiaoyu.com.\nns  IN  A   192.168.200.8\nwww IN  A   192.168.200.8\nftp IN  A   192.168.200.10\nmail IN A   192.168.200.8\noa  IN  CNAME www.ryjiaoyu.com.\nEOF",
+      "sudo named-checkzone ryjiaoyu.com /var/named/ryjiaoyu.com.zone"
+     ],
+     "expected": "named-checkzone 输出 OK 并显示序列号。",
+     "notes": "每次改区域文件要把 serial 增大，从服务器才知道要同步。"
+    },
+    {
+     "title": "编写反向区域文件并修正权限",
+     "desc": "反向文件用 PTR 记录把 IP 末段映射回域名。写完检查语法，并把区域文件属主改为 named、恢复 SELinux 上下文，否则 named 读不到。",
+     "commands": [
+      "sudo tee /var/named/200.168.192.zone > /dev/null <<'EOF'\n$TTL 1D\n@   IN  SOA ns.ryjiaoyu.com. admin.ryjiaoyu.com. (\n            2026121201 ; serial\n            1D         ; refresh\n            1H         ; retry\n            1W         ; expire\n            3H )       ; minimum\n    IN  NS  ns.ryjiaoyu.com.\n8   IN  PTR www.ryjiaoyu.com.\n10  IN  PTR ftp.ryjiaoyu.com.\nEOF",
+      "sudo named-checkzone 200.168.192.in-addr.arpa /var/named/200.168.192.zone",
+      "sudo chown named:named /var/named/ryjiaoyu.com.zone /var/named/200.168.192.zone",
+      "sudo restorecon -Rv /var/named"
+     ],
+     "expected": "反向区域检查 OK，文件属主为 named。",
+     "notes": "SELinux 开启时新建文件上下文不对会导致 named 启动失败，restorecon 是关键一步。"
+    },
+    {
+     "title": "启动服务并放行防火墙",
+     "desc": "启动 named 并设开机自启，放行 firewalld 的 dns 服务（UDP/TCP 53），确认监听端口。用 dig @本机IP 验证解析是否生效。",
+     "commands": [
+      "sudo systemctl enable --now named",
+      "systemctl status named",
+      "sudo firewall-cmd --permanent --add-service=dns",
+      "sudo firewall-cmd --reload",
+      "sudo ss -tulnp | grep :53"
+     ],
+     "expected": "named 为 active，53 端口在监听。",
+     "notes": "起不来先 named-checkconf，再 journalctl -u named。"
+    },
+    {
+     "title": "客户端验证解析",
+     "desc": "把客户端 DNS 指向 192.168.200.8（nmcli 修改或改 /etc/resolv.conf），用 dig 查 A/CNAME/MX 与反向 PTR，nslookup、ping 域名做最终验证。",
+     "commands": [
+      "dig @192.168.200.8 www.ryjiaoyu.com",
+      "dig @192.168.200.8 oa.ryjiaoyu.com",
+      "dig @192.168.200.8 ryjiaoyu.com MX",
+      "dig @192.168.200.8 -x 192.168.200.8",
+      "nslookup ftp.ryjiaoyu.com 192.168.200.8"
+     ],
+     "expected": "dig 的 ANSWER 段返回规划的 IP/别名/邮件记录，反向查回域名。",
+     "notes": "dig 直接指定 @服务器 可绕过客户端 DNS 配置，先验证服务器本身对不对。"
+    }
+   ],
+   "related_commands": [
+    "systemctl",
+    "ss",
+    "firewall-cmd",
+    "dig",
+    "nslookup",
+    "ping",
+    "dnf",
+    "sed",
+    "cat",
+    "journalctl"
+   ],
+   "common_errors": [
+    {
+     "error": "named 启动失败",
+     "fix": "named-checkconf 与 named-checkzone 逐个查语法，再查区域文件属主/SELinux 上下文（chown named + restorecon）。"
+    },
+    {
+     "error": "dig 返回 SERVFAIL",
+     "fix": "区域文件有错或 named 没加载区域，看 journalctl -u named 的 zone 加载报错。"
+    },
+    {
+     "error": "本机能解析、客户端不能",
+     "fix": "防火墙未放行 dns，或 listen-on/allow-query 仍只允许 localhost。"
+    }
+   ],
+   "sort": 12
+  },
+  {
+   "id": 13,
+   "slug": "project-13",
+   "num": 13,
+   "title": "配置 FTP 服务器",
+   "intro": "理解 FTP 主动/被动传输模式与匿名/本地用户，安装配置 vsftpd，实现匿名下载与本地用户登录，并按课件项目实施搭建基于 FTP 的私有 yum 仓库。FTP 是理解文件传输协议、主动被动模式与防火墙放行的经典实验，做完能独立搭建内网文件服务器。",
+   "goals": [
+    "说清 FTP 工作原理与主动/被动模式区别",
+    "能配置 vsftpd 匿名模式与本地用户模式",
+    "能用 FTP 搭建私有 yum 仓库并在客户端使用"
+   ],
+   "steps": [
+    {
+     "title": "安装 vsftpd",
+     "desc": "配好本地 yum 仓库后安装 vsftpd，确认主配置 /etc/vsftpd/vsftpd.conf 与匿名根目录 /var/ftp 存在。",
+     "commands": [
+      "sudo dnf install -y vsftpd",
+      "rpm -q vsftpd",
+      "ls -ld /var/ftp /etc/vsftpd/vsftpd.conf"
+     ],
+     "expected": "rpm -q vsftpd 能查到版本，systemctl status vsftpd 可查看服务状态。",
+     "notes": "服务名与包名都是 vsftpd，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "配置匿名用户模式（只下载）",
+     "desc": "在 vsftpd.conf 中开启 anonymous_enable=YES、local_enable=YES、write_enable=YES（本地用户写）、anon_upload_enable=NO（匿名不许上传，更安全），并设置被动模式端口范围便于防火墙放行。用 sed 改或 vim 手工核对每项。",
+     "commands": [
+      "sudo cp /etc/vsftpd/vsftpd.conf ~/vsftpd.conf.bak",
+      "sudo sed -i 's/^anonymous_enable=.*/anonymous_enable=YES/' /etc/vsftpd/vsftpd.conf",
+      "sudo sed -i 's/^local_enable=.*/local_enable=YES/' /etc/vsftpd/vsftpd.conf",
+      "sudo sed -i 's/^write_enable=.*/write_enable=YES/' /etc/vsftpd/vsftpd.conf",
+      "grep -E '^(anonymous_enable|local_enable|write_enable)' /etc/vsftpd/vsftpd.conf",
+      "echo 'hello ftp' | sudo tee /var/ftp/pub/hello.txt"
+     ],
+     "expected": "三项配置正确，匿名目录 pub 下有测试文件 hello.txt。",
+     "notes": "配置文件中选项等号两边不能有空格，否则 vsftpd 启动报错。"
+    },
+    {
+     "title": "配置本地用户模式与 chroot",
+     "desc": "本地用户登录后默认进自己家目录；开启 chroot_local_user=YES 把用户锁在家目录内，并加 allow_writeable_chroot=YES 避免家目录可写时拒绝登录。给测试用户设密码。",
+     "commands": [
+      "echo 'chroot_local_user=YES' | sudo tee -a /etc/vsftpd/vsftpd.conf",
+      "echo 'allow_writeable_chroot=YES' | sudo tee -a /etc/vsftpd/vsftpd.conf",
+      "echo 'pasv_min_port=30000' | sudo tee -a /etc/vsftpd/vsftpd.conf",
+      "echo 'pasv_max_port=31000' | sudo tee -a /etc/vsftpd/vsftpd.conf",
+      "sudo useradd ftpuser",
+      "sudo passwd ftpuser"
+     ],
+     "expected": "配置追加成功，ftpuser 已创建并设密码。",
+     "notes": "root 默认在 ftpusers 黑名单中不能 FTP 登录，这是安全设计，不要去掉。"
+    },
+    {
+     "title": "SELinux 与防火墙放行",
+     "desc": "开启 SELinux 布尔值允许 FTP 访问家目录与匿名写入（按需），firewalld 放行 ftp 服务与被动端口段 30000-31000。",
+     "commands": [
+      "sudo setsebool -P ftp_home_dir on",
+      "sudo firewall-cmd --permanent --add-service=ftp",
+      "sudo firewall-cmd --permanent --add-port=30000-31000/tcp",
+      "sudo firewall-cmd --reload"
+     ],
+     "expected": "getsebool 显示相关布尔值为 on，firewall-cmd --list-services 含 ftp。",
+     "notes": "只放行 21 端口会出现能登录但列不出目录（被动数据端口被拦）。"
+    },
+    {
+     "title": "启动服务并验证监听",
+     "desc": "启动 vsftpd 并设开机自启（enable --now 一步到位），再用 ss 确认 21 端口处于监听，FTP 客户端才能连进来。",
+     "commands": [
+      "sudo systemctl enable --now vsftpd",
+      "systemctl status vsftpd",
+      "sudo ss -tlnp | grep :21"
+     ],
+     "expected": "vsftpd 为 active，21 端口监听中。",
+     "notes": "启动失败多半是配置文件格式错误，journalctl -u vsftpd 看报错行。"
+    },
+    {
+     "title": "客户端访问测试（匿名与本地用户）",
+     "desc": "Linux 客户端用 ftp 命令或 curl 测试：匿名下载 hello.txt，本地用户 ftpuser 登录上传一个文件。Windows 可在资源管理器地址栏输入 ftp://服务器IP。",
+     "commands": [
+      "curl ftp://127.0.0.1/pub/hello.txt",
+      "curl -u ftpuser:ftp-pass ftp://127.0.0.1/",
+      "echo upload-test > /tmp/up.txt",
+      "curl -u ftpuser:ftp-pass -T /tmp/up.txt ftp://127.0.0.1/up.txt"
+     ],
+     "expected": "匿名能下载 hello.txt 内容，本地用户能列目录并上传成功。",
+     "notes": "把 127.0.0.1 换成服务器 IP、密码换成实际密码；ftp 交互命令：open、ls、get、put、bye。"
+    },
+    {
+     "title": "项目实施：FTP 私有 yum 仓库（服务器端）",
+     "desc": "把 RHEL ISO 挂载后将 BaseOS/AppStream 内容放到匿名目录 /var/ftp/pub/rhel9 下（或直接挂载到该目录），确保匿名可读。这样内网其他机器不用 ISO 也能装软件。",
+     "commands": [
+      "sudo mkdir -p /var/ftp/pub/rhel9",
+      "sudo mount /dev/sr0 /var/ftp/pub/rhel9",
+      "ls /var/ftp/pub/rhel9",
+      "curl ftp://127.0.0.1/pub/rhel9/ | head"
+     ],
+     "expected": "FTP 能列出 BaseOS、AppStream 目录。",
+     "notes": "长期使用建议把 ISO 内容 cp 到硬盘目录并写 fstab，避免重启后挂载丢失。"
+    },
+    {
+     "title": "项目实施：客户端配置 FTP 仓库",
+     "desc": "在客户端写仓库文件，baseurl 指向 ftp://服务器IP/pub/rhel9/BaseOS 与 AppStream，makecache 后安装一个软件验证。",
+     "commands": [
+      "sudo tee /etc/yum.repos.d/ftp.repo > /dev/null <<'EOF'\n[ftp-BaseOS]\nname=ftp-BaseOS\nbaseurl=ftp://192.168.200.8/pub/rhel9/BaseOS\nenabled=1\ngpgcheck=0\n[ftp-AppStream]\nname=ftp-AppStream\nbaseurl=ftp://192.168.200.8/pub/rhel9/AppStream\nenabled=1\ngpgcheck=0\nEOF",
+      "sudo dnf clean all && sudo dnf makecache",
+      "sudo dnf install -y tree",
+      "tree --help"
+     ],
+     "expected": "客户端通过 FTP 仓库成功安装 tree。",
+     "notes": "服务器 IP 换成实际 FTP 服务器地址；先 curl 通 FTP 路径再配仓库。"
+    }
+   ],
+   "related_commands": [
+    "systemctl",
+    "ss",
+    "firewall-cmd",
+    "curl",
+    "dnf",
+    "rpm",
+    "chmod",
+    "chown",
+    "useradd",
+    "passwd",
+    "journalctl"
+   ],
+   "common_errors": [
+    {
+     "error": "能登录但 ls 无响应/425 错误",
+     "fix": "被动模式数据端口被防火墙拦：配置 pasv_min/max_port 并在 firewalld 放行该端口段。"
+    },
+    {
+     "error": "本地用户登录报 530 Login incorrect",
+     "fix": "密码错误、用户 shell 不在 /etc/shells 中，或用户在 /etc/vsftpd/ftpusers 黑名单里（如 root）。"
+    },
+    {
+     "error": "匿名上传失败（常见报错）",
+     "fix": "默认禁止匿名上传；确需开启要同时设 anon_upload_enable=YES、目录权限与 SELinux ftpd_anon_write，课堂外不建议开启。"
+    }
+   ],
+   "sort": 13
+  },
+  {
+   "id": 14,
+   "slug": "project-14",
+   "num": 14,
+   "title": "部署前后端分离的应用系统",
+   "intro": "理解前后端分离架构（Vue 前端 + Spring Boot 后端），在一台 RHEL 9.2 服务器上依次安装 MySQL、Redis、JDK、Maven、Node.js、Nginx，最终用 Nginx 托管前端静态文件并反向代理 /api 到后端，实现完整部署。课件版本：MySQL 8.0、Redis 6.2、OpenJDK 1.8、Nginx 1.20。",
+   "goals": [
+    "说清前后端分离的请求流程与各组件职责",
+    "能安装配置 MySQL、Redis、JDK、Maven、Node、Nginx",
+    "能部署前端 dist 与后端 jar 并用 Nginx 反向代理验证"
+   ],
+   "steps": [
+    {
+     "title": "规划与基础环境",
+     "desc": "单机部署规划：Nginx 监听 80 托管前端并代理 /api → 后端 8080，MySQL 3306、Redis 6379 只供本机后端访问。先配静态 IP/主机名，确认本地 yum 仓库可用，记录各组件版本。",
+     "commands": [
+      "hostnamectl",
+      "ip addr",
+      "sudo dnf repolist"
+     ],
+     "expected": "IP/主机名符合规划，仓库可用。后续服务安装不再改地址。",
+     "notes": "数据库端口不要对公网开放，防火墙只放行 80（和按需的 22）。"
+    },
+    {
+     "title": "安装并初始化 MySQL",
+     "desc": "dnf 安装 mysql-server，启动后用 mysql_secure_installation 设 root 密码、删匿名用户等；再建应用数据库与专用账号（库名/账号/密码换成项目实际值）。",
+     "commands": [
+      "sudo dnf install -y mysql-server",
+      "sudo systemctl enable --now mysqld",
+      "sudo mysql_secure_installation",
+      "mysql -uroot -p -e \"CREATE DATABASE appdb DEFAULT CHARACTER SET utf8mb4; CREATE USER 'appuser'@'localhost' IDENTIFIED BY '改成强密码'; GRANT ALL ON appdb.* TO 'appuser'@'localhost'; FLUSH PRIVILEGES;\"",
+      "mysql -uappuser -p -e 'SHOW DATABASES;'"
+     ],
+     "expected": "MySQL 运行正常，appuser 能登录并看到 appdb。",
+     "notes": "应用不要用 root 连数据库；密码不要写进前端代码，这是本步最容易出错的地方。"
+    },
+    {
+     "title": "安装并启动 Redis",
+     "desc": "dnf 安装 redis，启动并设自启，用 redis-cli ping 验证；按需在 /etc/redis/redis.conf 设置 requirepass 密码并重启。",
+     "commands": [
+      "sudo dnf install -y redis",
+      "sudo systemctl enable --now redis",
+      "redis-cli ping",
+      "redis-cli set test hello && redis-cli get test"
+     ],
+     "expected": "ping 返回 PONG，set/get 正常。",
+     "notes": "设了 requirepass 后 redis-cli 要带 -a 密码；生产环境绑定本机地址。"
+    },
+    {
+     "title": "安装 JDK、Maven、Node.js",
+     "desc": "安装 OpenJDK 1.8（课件版本，项目要求更高版本时换 java-17 等）、Maven 与 Node.js/npm，逐个验证版本。Tomcat 在 Spring Boot 内嵌时可不单独装，课件 14.4.2 的独立 Tomcat 按项目需要再装。",
+     "commands": [
+      "sudo dnf install -y java-1.8.0-openjdk-devel maven nodejs npm",
+      "java -version",
+      "mvn -version",
+      "node -v && npm -v"
+     ],
+     "expected": "java/mvn/node/npm 四个工具都能输出版本号，无 command not found。",
+     "notes": "多 JDK 共存时用 alternatives --config java 切换默认版本。"
+    },
+    {
+     "title": "安装 Nginx 并写站点配置",
+     "desc": "安装 nginx，写 /etc/nginx/conf.d/app.conf：root 指向前端 dist 目录，location / 做 SPA 路由回退，location /api/ 反向代理到后端 127.0.0.1:8080。nginx -t 查语法后启动。",
+     "commands": [
+      "sudo dnf install -y nginx",
+      "sudo mkdir -p /opt/app/dist",
+      "sudo tee /etc/nginx/conf.d/app.conf > /dev/null <<'EOF'\nserver {\n    listen 80;\n    server_name _;\n    root /opt/app/dist;\n    index index.html;\n    location / {\n        try_files $uri $uri/ /index.html;\n    }\n    location /api/ {\n        proxy_pass http://127.0.0.1:8080/;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n    }\n}\nEOF",
+      "sudo nginx -t",
+      "sudo systemctl enable --now nginx",
+      "sudo firewall-cmd --permanent --add-service=http && sudo firewall-cmd --reload"
+     ],
+     "expected": "nginx -t 成功，服务运行，80 端口放行。",
+     "notes": "proxy_pass 末尾斜杠决定 /api 前缀是否被剥掉，要与后端接口路径约定一致；SELinux 拦截代理时执行 setsebool -P httpd_can_network_connect on。"
+    },
+    {
+     "title": "部署后端 jar 并做成服务",
+     "desc": "把打包好的 app.jar 放到 /opt/app，用 systemd 单元管理：指定 Java 路径、数据库/Redis 连接等环境变量，WorkingDirectory 与自动重启。先手工 java -jar 跑通再做服务。",
+     "commands": [
+      "sudo mkdir -p /opt/app",
+      "# 把后端包上传到 /opt/app/app.jar 后手工验证：",
+      "java -jar /opt/app/app.jar",
+      "sudo tee /etc/systemd/system/app.service > /dev/null <<'EOF'\n[Unit]\nDescription=Spring Boot App\nAfter=network.target mysqld.service redis.service\n[Service]\nWorkingDirectory=/opt/app\nExecStart=/usr/bin/java -jar /opt/app/app.jar\nEnvironment=SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/appdb\nEnvironment=SPRING_DATASOURCE_USERNAME=appuser\nEnvironment=SPRING_DATASOURCE_PASSWORD=改成强密码\nRestart=on-failure\n[Install]\nWantedBy=multi-user.target\nEOF",
+      "sudo systemctl daemon-reload",
+      "sudo systemctl enable --now app",
+      "systemctl status app"
+     ],
+     "expected": "后端服务 active，日志无数据库连接错误。",
+     "notes": "手工 java -jar 验证时 Ctrl+C 退出后再做 systemd；环境变量名以项目配置为准。"
+    },
+    {
+     "title": "构建并部署前端",
+     "desc": "在前端源码目录 npm install 后 npm run build，把生成的 dist 内容复制到 Nginx 的 root /opt/app/dist，确认 index.html 存在。已拿到 dist 压缩包时直接解压到该目录。",
+     "commands": [
+      "cd ~/frontend && npm install && npm run build",
+      "sudo cp -r ~/frontend/dist/* /opt/app/dist/",
+      "ls /opt/app/dist",
+      "sudo systemctl reload nginx"
+     ],
+     "expected": "/opt/app/dist 下有 index.html 与 assets 目录。",
+     "notes": "前端接口基地址应写相对路径 /api，避免把后端 IP 写死进构建产物。"
+    },
+    {
+     "title": "整体验证与排障",
+     "desc": "依次验证：后端直连 8080、Nginx 首页、经 Nginx 的 /api 接口、端口监听与日志。浏览器打开 http://服务器IP 应看到前端页面且数据正常加载。",
+     "commands": [
+      "curl -I http://127.0.0.1/",
+      "curl http://127.0.0.1:8080/actuator/health || curl -I http://127.0.0.1:8080/",
+      "curl http://127.0.0.1/api/接口路径",
+      "sudo ss -tlnp | grep -E ':(80|8080|3306|6379)'",
+      "sudo journalctl -u app -n 30",
+      "sudo tail -n 20 /var/log/nginx/error.log"
+     ],
+     "expected": "首页 200、接口返回 JSON 数据，四个端口监听正常。",
+     "notes": "把 /api/接口路径 换成项目真实接口；502 多半是后端没起或 proxy_pass 写错，先看 nginx error.log。"
+    }
+   ],
+   "related_commands": [
+    "systemctl",
+    "ss",
+    "curl",
+    "firewall-cmd",
+    "dnf",
+    "tar",
+    "journalctl",
+    "node",
+    "npm",
+    "cat"
+   ],
+   "common_errors": [
+    {
+     "error": "Nginx 502 Bad Gateway",
+     "fix": "后端 8080 没起来或 proxy_pass 地址错；先 curl 127.0.0.1:8080，再看 journalctl -u app 与 nginx error.log。"
+    },
+    {
+     "error": "前端刷新子页面 404",
+     "fix": "SPA 路由未回退：location / 中加 try_files $uri $uri/ /index.html; 后 reload nginx。"
+    },
+    {
+     "error": "后端连不上 MySQL",
+     "fix": "查库名/账号/密码、mysqld 是否运行、账号 host 是否为 localhost；mysql -uappuser -p 手工验证。"
+    },
+    {
+     "error": "页面能开但接口跨域/404",
+     "fix": "确认前端请求走 /api 相对路径、proxy_pass 末尾斜杠与后端路径约定一致。"
+    }
+   ],
+   "sort": 14
+  }
+ ]
+}
